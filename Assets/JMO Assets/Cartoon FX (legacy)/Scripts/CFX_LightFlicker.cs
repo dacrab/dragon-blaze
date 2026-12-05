@@ -1,38 +1,30 @@
 using UnityEngine;
 
-// Cartoon FX  - (c) 2015 Jean Moreno
+// Cartoon FX - (c) 2015 Jean Moreno
 
-// Randomly changes a light's intensity over time.
-
+/// <summary>Flickers a light with Perlin noise.</summary>
 [RequireComponent(typeof(Light))]
 public class CFX_LightFlicker : MonoBehaviour
 {
-	// Loop flicker effect
-	public bool loop;
-	
-	// Perlin scale: makes the flicker more or less smooth
-	public float smoothFactor = 1f;
-	
-	/// Max intensity will be: baseIntensity + addIntensity
-	public float addIntensity = 1.0f;
-	
-	private float minIntensity;
-	private float maxIntensity;
-	private float baseIntensity;
-	
-	void Awake()
-	{
-		baseIntensity = GetComponent<Light>().intensity;
-	}
-	
-	void OnEnable()
-	{
-		minIntensity = baseIntensity;
-		maxIntensity = minIntensity + addIntensity;
-	}
-	
-	void Update ()
-	{
-		GetComponent<Light>().intensity = Mathf.Lerp(minIntensity, maxIntensity, Mathf.PerlinNoise(Time.time * smoothFactor, 0f));
-	}
+    public bool loop;
+    public float smoothFactor = 1f;
+    public float addIntensity = 1f;
+
+    Light lightSource;
+    float minIntensity;
+    float maxIntensity;
+
+    void Awake() => lightSource = GetComponent<Light>();
+
+    void OnEnable()
+    {
+        minIntensity = lightSource.intensity;
+        maxIntensity = minIntensity + addIntensity;
+    }
+
+    void Update()
+    {
+        float noise = Mathf.PerlinNoise(Time.time * smoothFactor, 0f);
+        lightSource.intensity = Mathf.Lerp(minIntensity, maxIntensity, noise);
+    }
 }

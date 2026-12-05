@@ -8,7 +8,6 @@ namespace Core.Managers
         float MusicVolume { get; }
         float SoundVolume { get; }
 
-        void PlayMusic(AudioClip? clip);
         void PlaySound(AudioClip? clip);
         void SetMusicVolume(float volume);
         void SetSoundVolume(float volume);

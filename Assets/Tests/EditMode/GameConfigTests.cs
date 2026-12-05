@@ -119,5 +119,20 @@ namespace DragonBlaze.Tests
             config.levelOrder = new[] { "Menu" };
             Assert.IsNull(config.FirstLevelSceneName);
         }
+
+        [Test]
+        public void MusicForScene_UsesConfiguredOverride()
+        {
+            var clip = AudioClip.Create("CreditsTrack", 1, 1, 44100, false);
+            var config = ScriptableObject.CreateInstance<GameConfig>();
+            config.sceneMusic = new[]
+            {
+                new SceneMusic { sceneName = "Credits", clip = clip }
+            };
+
+            Assert.AreSame(clip, config.MusicForScene("Credits"));
+            Assert.IsNull(config.MusicForScene("Level1"));
+            Object.DestroyImmediate(clip);
+        }
     }
 }

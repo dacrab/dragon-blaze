@@ -65,7 +65,8 @@ namespace Gameplay.Characters.Enemies
             var bounds = col.bounds;
             var hit = Physics2D.BoxCast(
                 bounds.center + transform.right * config.detectionRange * 0.5f * transform.localScale.x,
-                new Vector3(config.detectionRange, bounds.size.y, 1f), 0, Vector2.zero, 0, playerLayer);            return hit.collider != null;
+                new Vector3(config.detectionRange, bounds.size.y, 1f), 0, Vector2.zero, 0, playerLayer);
+            return hit.collider != null;
         }
     }
 }

@@ -165,13 +165,13 @@ namespace Gameplay.Combat
             }
             catch (OperationCanceledException)
             {
+                // Cancellation is a normal teardown path; finally restores the visible state.
+            }
+            finally
+            {
                 IgnoreOverlappingColliders(false);
                 invulnerable = false;
-                return;
             }
-
-            IgnoreOverlappingColliders(false);
-            invulnerable = false;
         }
 
         void OnTriggerEnter2D(Collider2D other) => EnterCollision(other);

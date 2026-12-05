@@ -22,7 +22,7 @@ namespace Core.Managers
         /// <summary>Level to resume from "Continue"; excludes the menu and the credits roll.</summary>
         string? lastLevel;
 
-        public int TotalCoins { get; private set; }
+        int totalCoins;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Bootstrap()
@@ -39,7 +39,7 @@ namespace Core.Managers
             saveService = new SaveService(Path.Combine(Application.persistentDataPath, GameConfig.Default.saveFileName));
             ServiceLocator.Register<IGameManager>(this);
             EventBus.Subscribe<LevelCompletedEvent>(OnLevelCompleted);
-            LoadGame();
+            Load();
         }
 
         void OnDestroy()
@@ -65,14 +65,14 @@ namespace Core.Managers
         public void AddCoins(int value)
         {
             if (value <= 0) return;
-            TotalCoins += value;
-            EventBus.Raise(new ScoreChangedEvent(TotalCoins));
+            totalCoins += value;
+            EventBus.Raise(new ScoreChangedEvent(totalCoins));
         }
 
         public void ResetCoins()
         {
-            TotalCoins = 0;
-            EventBus.Raise(new ScoreChangedEvent(TotalCoins));
+            totalCoins = 0;
+            EventBus.Raise(new ScoreChangedEvent(totalCoins));
         }
 
         public void SaveGame(bool isNewGame = false)
@@ -81,20 +81,19 @@ namespace Core.Managers
             if (isNewGame) lastLevel = GameConfig.Default.FirstLevelSceneName;
             else lastLevel = PlayableLevelOr(SceneManager.GetActiveScene().name) ?? lastLevel;
 
-            saveService?.Save(new SaveData { totalCoins = TotalCoins, levelName = lastLevel });
+            saveService?.Save(new SaveData { totalCoins = totalCoins, levelName = lastLevel });
         }
 
         public bool SaveDataExists() => saveService != null && saveService.SaveDataExists();
 
-        public SaveData? LoadGame()
+        void Load()
         {
-            if (saveService == null) return null;
+            if (saveService == null) return;
             var data = saveService.Load();
-            if (data == null) return null;
-            TotalCoins = Mathf.Max(0, data.totalCoins);
+            if (data == null) return;
+            totalCoins = Mathf.Max(0, data.totalCoins);
             lastLevel = data.levelName;
-            EventBus.Raise(new ScoreChangedEvent(TotalCoins));
-            return data;
+            EventBus.Raise(new ScoreChangedEvent(totalCoins));
         }
 
         public string GetLastSavedLevelName()

@@ -1,28 +1,27 @@
 using UnityEngine;
 using UnityEngine.UI;
-using Core.Constants;
 using Core.Managers;
 using Core.Services;
 
 namespace UI.HUD
 {
-    /// <summary>
-    /// Slider that drives one of the AudioManager volume channels. Wires itself to its own
-    /// Slider component, so scene wiring only means adding this script to the slider object.
-    /// </summary>
+    /// <summary>Binds a UI slider to one audio channel; no scene wiring beyond the channel choice.</summary>
     [RequireComponent(typeof(Slider))]
     public sealed class VolumeSlider : MonoBehaviour
     {
-        [SerializeField] bool musicChannel;
+        public enum Channel { Music, Sound }
+
+        [SerializeField] Channel channel;
 
         Slider slider;
 
         void Awake()
         {
             slider = GetComponent<Slider>();
-            slider.SetValueWithoutNotify(musicChannel
-                ? Mathf.Clamp01(ServiceLocator.Get<IAudioManager>()?.MusicVolume ?? GameConfig.Default.defaultMusicVolume)
-                : Mathf.Clamp01(ServiceLocator.Get<IAudioManager>()?.SoundVolume ?? GameConfig.Default.defaultSoundVolume));
+            var audio = ServiceLocator.Get<IAudioManager>();
+            slider.SetValueWithoutNotify(channel == Channel.Music
+                ? audio?.MusicVolume ?? 0f
+                : audio?.SoundVolume ?? 0f);
             slider.onValueChanged.AddListener(OnChanged);
         }
 
@@ -31,9 +30,8 @@ namespace UI.HUD
         void OnChanged(float value)
         {
             var audio = ServiceLocator.Get<IAudioManager>();
-            if (audio == null) return;
-            if (musicChannel) audio.SetMusicVolume(value);
-            else audio.SetSoundVolume(value);
+            if (channel == Channel.Music) audio?.SetMusicVolume(value);
+            else audio?.SetSoundVolume(value);
         }
     }
 }

@@ -10,18 +10,17 @@ namespace Gameplay.Combat
             collider.TryGetComponent<Player>(out var player) && player.IsInvisible;
 
         /// <summary>Applies damage unless the target is an invisible player.</summary>
-        public static void DamagePlayer(this Collider2D collider, float amount, bool respectInvisibility = true)
+        public static void DamagePlayer(this Collider2D collider, float amount)
         {
-            if (respectInvisibility && collider.IsInvisiblePlayer()) return;
-            if (collider.TryGetComponent<Health>(out var health))
-                health.TakeDamage(amount);
+            if (collider.IsInvisiblePlayer()) return;
+            collider.DamagePlayerIgnoringInvisibility(amount);
         }
 
-        /// <summary>Applies continuous per-second damage without arming i-frames.</summary>
-        public static void DamagePerSecond(this Collider2D collider, float amount)
+        /// <summary>Applies damage even when the target is an invisible player.</summary>
+        public static void DamagePlayerIgnoringInvisibility(this Collider2D collider, float amount)
         {
-            if (!collider.IsInvisiblePlayer() && collider.TryGetComponent<Health>(out var health))
-                health.TakeDamagePerSecond(amount);
+            if (collider.TryGetComponent<Health>(out var health))
+                health.TakeDamage(amount);
         }
     }
 }

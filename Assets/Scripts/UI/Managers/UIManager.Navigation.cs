@@ -30,7 +30,6 @@ namespace UI.Managers
             // Game over owns the screen: leaving pause open stacks two overlays and keeps timeScale at 0.
             DismissPause();
             gameOverScreen.SetActive(true);
-            SetCursor(true);
             ServiceLocator.Get<IGameStateManager>()?.ChangeState(GameState.GameOver);
             ServiceLocator.Get<IAudioManager>()?.PlaySound(gameOverSound);
         }
@@ -45,23 +44,18 @@ namespace UI.Managers
                 DismissPause();
                 gameOverScreen?.SetActive(false);
                 EventBus.Raise(new PlayerRespawnEvent());
-                SetCursor(false);
                 return;
             }
             DismissPause();
             ServiceLocator.Get<ISceneLoader>()?.LoadScene(SceneManager.GetActiveScene().name);
         }
 
-        public void MainMenu()
-        {
-            SetCursor(true);
+        public void MainMenu() =>
             ServiceLocator.Get<ISceneLoader>()?.LoadScene(GameConfig.Default.MainMenuSceneName);
-        }
 
         public void Quit()
         {
             // GameManager.OnApplicationQuit persists coins/level; saving here too would just write twice.
-            SetCursor(true);
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
 #else
@@ -85,7 +79,6 @@ namespace UI.Managers
             if (pauseScreen == null || pauseScreen.activeInHierarchy || gameOverScreen is { activeInHierarchy: true }) return;
 
             pauseScreen.SetActive(true);
-            SetCursor(true);
             EventBus.Raise(new GamePausedEvent(true));
         }
 
@@ -100,7 +93,6 @@ namespace UI.Managers
             if (pauseScreen == null || !pauseScreen.activeInHierarchy) return;
 
             pauseScreen.SetActive(false);
-            SetCursor(false);
             EventBus.Raise(new GamePausedEvent(false));
         }
 
@@ -109,12 +101,6 @@ namespace UI.Managers
         public void UpdateLoadingImage(float progress)
         {
             if (loadingImage != null) loadingImage.fillAmount = progress;
-        }
-
-        void SetCursor(bool visible)
-        {
-            Cursor.visible = visible;
-            Cursor.lockState = visible ? CursorLockMode.None : CursorLockMode.Locked;
         }
     }
 }

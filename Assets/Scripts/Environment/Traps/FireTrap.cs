@@ -46,7 +46,9 @@ namespace Environment.Traps
 
         void OnTriggerStay2D(Collider2D collision)
         {
-            if (active && collision.CompareTag(GameConstants.Tags.Player)) collision.DamagePerSecond(damage * Time.deltaTime);
+            if (!active || !collision.CompareTag(GameConstants.Tags.Player) || collision.IsInvisiblePlayer()) return;
+            if (collision.TryGetComponent<Health>(out var health))
+                health.TakeDamagePerSecond(damage * Time.deltaTime);
         }
 
         void CancelCycle()
@@ -66,7 +68,6 @@ namespace Environment.Traps
 
         async Awaitable ActivateAsync(CancellationToken ct)
         {
-            bool completed = false;
             try
             {
                 sprite.color = warningColor;
@@ -76,16 +77,14 @@ namespace Environment.Traps
                 active = true;
                 anim.SetBool(GameConstants.Anim.Activated, true);
                 await Awaitable.WaitForSecondsAsync(activeTime, ct);
-                completed = true;
             }
             catch (OperationCanceledException)
             {
-                // Cancelled by disable/destroy: CancelCycle has already restored the state.
+                // Cancelled by disable/destroy: ResetCycleState in finally is idempotent.
             }
             finally
             {
-                // Any other fault must not strand the trap mid-cycle with activating left set.
-                if (completed) ResetCycleState();
+                ResetCycleState();
             }
         }
     }

@@ -56,7 +56,10 @@ namespace Gameplay.Combat
         {
             if (hit || collision.transform.root == transform.root) return;
             if (collision.CompareTag(targetTag))
-                collision.DamagePlayer(damage, checkInvisibility);
+            {
+                if (checkInvisibility) collision.DamagePlayer(damage);
+                else collision.DamagePlayerIgnoringInvisibility(damage);
+            }
 
             hit = true;
             if (col != null) col.enabled = false;

@@ -32,6 +32,12 @@ A 2D action platformer with fluid movement, dynamic combat, and modular architec
 2. Open in Unity Hub (6000.3.27f1 — see `ProjectSettings/ProjectVersion.txt`)
 3. Load `Assets/Scenes/MainMenu.unity` and press Play
 
+## Extending
+
+Levels, pickups, power-ups, enemies, rooms, and pause/menu actions are data-driven. Add a scene to
+`GameConfig.levelOrder`, author a `CollectibleEffect`/`PowerUpSO`/`EnemyConfigSO` asset, or wire a
+button to an existing `UIManager` method instead of adding new code paths. See `ARCHITECTURE.md`.
+
 ## Tech
 
 Unity 6 · New Input System · Object Pooling · Assembly Definitions · TextMeshPro

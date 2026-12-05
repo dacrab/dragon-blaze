@@ -1,6 +1,7 @@
 using NUnit.Framework;
 using UnityEngine;
 using Gameplay.Combat;
+using Gameplay.Items.Collectibles;
 
 namespace DragonBlaze.Tests
 {
@@ -57,6 +58,25 @@ namespace DragonBlaze.Tests
             health.TakeDamage(10f);
             health.Heal(9999f);
             Assert.AreEqual(health.MaxHealth, health.CurrentHealth);
+        }
+
+        [Test]
+        public void HealthEffect_OnlyAppliesWhenDamaged()
+        {
+            health.TakeDamage(10f);
+            var effect = ScriptableObject.CreateInstance<HealthEffect>();
+            effect.amount = 5f;
+            float before = health.CurrentHealth;
+
+            Assert.IsTrue(effect.CanApply(go));
+            effect.Apply(go);
+            Assert.AreEqual(before + 5f, health.CurrentHealth, 0.0001f);
+
+            effect.amount = health.MaxHealth;
+            effect.Apply(go);
+            Assert.IsFalse(effect.CanApply(go));
+            Assert.AreEqual(health.MaxHealth, health.CurrentHealth, 0.0001f);
+            Object.DestroyImmediate(effect);
         }
     }
 }

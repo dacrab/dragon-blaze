@@ -1,19 +1,12 @@
 using UnityEngine;
 
-// Cartoon FX  - (c) 2015 Jean Moreno
+// Cartoon FX - (c) 2015 Jean Moreno
 
-// Indefinitely rotates an object at a constant speed
-
+/// <summary>Rotates an effect at a constant speed.</summary>
 public class CFX_AutoRotate : MonoBehaviour
 {
-	// Rotation speed & axis
-	public Vector3 rotation;
-	
-	// Rotation space
-	public Space space = Space.Self;
-	
-	void Update()
-	{
-		this.transform.Rotate(rotation * Time.deltaTime, space);
-	}
+    public Vector3 rotation;
+    public Space space = Space.Self;
+
+    void Update() => transform.Rotate(rotation * Time.deltaTime, space);
 }

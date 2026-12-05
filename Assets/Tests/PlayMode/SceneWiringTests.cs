@@ -1,11 +1,15 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 using Environment.Interactables;
 using Environment.Rooms;
 using Gameplay.Combat;
+using UI.HUD;
+using UI.Managers;
 
 namespace DragonBlaze.Tests
 {
@@ -36,6 +40,28 @@ namespace DragonBlaze.Tests
                 Assert.IsNotNull(serialized.FindProperty("room").objectReferenceValue,
                     $"{door.name} has no room reference");
             }
+        }
+
+        [UnityTest]
+        public IEnumerator CorePrefab_HasLoadingScreenAndVolumeControls()
+        {
+            var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Prefabs/Canvas/Core.prefab");
+            Assert.IsNotNull(prefab, "Core.prefab missing");
+
+            var ui = prefab.GetComponentInChildren<UIManager>(true);
+            Assert.IsNotNull(ui, "Core.prefab has no UIManager");
+            var serialized = new UnityEditor.SerializedObject(ui);
+            Assert.IsNotNull(serialized.FindProperty("loadingScreen").objectReferenceValue,
+                "loadingScreen is not wired in Core.prefab");
+            Assert.IsNotNull(serialized.FindProperty("loadingImage").objectReferenceValue,
+                "loadingImage is not wired in Core.prefab");
+            Assert.AreEqual(2, prefab.GetComponentsInChildren<VolumeSlider>(true).Length,
+                "Music and Sound sliders need VolumeSlider components");
+            Assert.IsTrue(prefab.GetComponentsInChildren<Button>(true)
+                    .Any(button => button.GetComponent<UiButtonSound>() != null),
+                "UI buttons need the configured UiButtonSound component");
+            yield break;
         }
 
         [UnityTest]

@@ -16,7 +16,7 @@ namespace UI.Menus
         int currentIndex;
         Color[] baseColors;
         InputReader? inputReader;
-        CancellationTokenSource loopCts = new();
+        CancellationTokenSource? loopCts;
 
         void Start()
         {
@@ -28,8 +28,11 @@ namespace UI.Menus
                 backgrounds[i].color = new(baseColors[i].r, baseColors[i].g, baseColors[i].b, 0);
             }
             backgrounds[0].color = baseColors[0];
+            loopCts?.Cancel();
+            loopCts?.Dispose();
             loopCts = new CancellationTokenSource();
-            _ = TransitionLoop(loopCts.Token);        }
+            _ = TransitionLoop(loopCts.Token);
+        }
 
         void OnEnable()
         {
@@ -42,7 +45,12 @@ namespace UI.Menus
             if (inputReader != null) inputReader.InteractEvent -= LoadMainMenu;
         }
 
-        void OnDestroy() => loopCts.Cancel();
+        void OnDestroy()
+        {
+            loopCts?.Cancel();
+            loopCts?.Dispose();
+            loopCts = null;
+        }
 
         void LoadMainMenu() => ServiceLocator.Get<ISceneLoader>()?.LoadScene(GameConfig.Default.MainMenuSceneName);
 

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace Core.Constants
@@ -17,22 +18,16 @@ namespace Core.Constants
                 if (cached != null) return cached;
                 cached = Resources.Load<GameConfig>(DefaultResourcesPath);
                 if (cached == null)
-                {
-                    Debug.LogWarning($"[GameConfig] No '{DefaultResourcesPath}' asset in Resources; using code defaults.");
-                    cached = ScriptableObject.CreateInstance<GameConfig>()!;
-                }
+                    throw new InvalidOperationException($"Missing Resources/{DefaultResourcesPath}.asset; the game requires an explicit config asset.");
                 return cached;
             }
         }
 
         [Tooltip("Scene names in play order. Level order drives next-level navigation; entry 0 is the main menu.")]
-        public string[] levelOrder =
-        {
-            "MainMenu", "Level1", "Level2", "Level3", "Level4", "Credits"
-        };
+        public string[] levelOrder = Array.Empty<string>();
 
         [Tooltip("Scenes that behave like menus (cursor free, UI input) rather than playable levels. Menu scenes and any credits/outro screens go here.")]
-        public string[] menuScenes = { "MainMenu", "Credits" };
+        public string[] menuScenes = Array.Empty<string>();
 
         [Header("Audio")]
         [Range(0, 1)] public float defaultSoundVolume = 0.5f;
@@ -41,9 +36,13 @@ namespace Core.Constants
         public AudioClip? menuMusic;
         [Tooltip("Track played in every scene except the main menu.")]
         public AudioClip? levelMusic;
+        [Tooltip("Optional per-scene music overrides; scenes without an entry use menuMusic or levelMusic.")]
+        public SceneMusic[]? sceneMusic;
 
         [Header("UI")]
         public float navigationThreshold = 0.5f;
+        [Tooltip("Single click sound used by UI buttons that do not override it.")]
+        public AudioClip? uiClickSound;
 
         [Header("Save")]
         public string saveFileName = "savefile.json";
@@ -65,6 +64,15 @@ namespace Core.Constants
                 foreach (var name in menuScenes)
                     if (name == sceneName) return true;
             return false;
+        }
+
+        /// <summary>Returns the scene-specific track, if one is configured.</summary>
+        public AudioClip? MusicForScene(string sceneName)
+        {
+            if (sceneMusic == null) return null;
+            foreach (var entry in sceneMusic)
+                if (entry != null && entry.sceneName == sceneName) return entry.clip;
+            return null;
         }
 
         public bool TryGetNextLevel(string current, out string? next)
@@ -101,7 +109,14 @@ namespace Core.Constants
         static void ResetCache() => cached = null;
     }
 
-    [System.Serializable]
+    [Serializable]
+    public sealed class SceneMusic
+    {
+        public string sceneName = string.Empty;
+        public AudioClip? clip;
+    }
+
+    [Serializable]
     public sealed class StateSettings
     {
         public GameState state;

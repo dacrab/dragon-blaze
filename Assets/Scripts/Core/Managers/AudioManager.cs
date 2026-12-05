@@ -8,7 +8,8 @@ namespace Core.Managers
 {
     /// <summary>
     /// Persistent audio: music playback follows the active scene (menu track in the menu, level
-    /// track otherwise) and one-shot SFX come from a pooled source. Volumes persist via PlayerPrefs.
+    /// track otherwise) and one-shot SFX come from a pooled source. Volumes are initialized from
+    /// PlayerPrefs using the keys in GameConfig.
     /// </summary>
     public sealed class AudioManager : MonoBehaviour, IAudioManager
     {
@@ -18,8 +19,11 @@ namespace Core.Managers
         ObjectPool<AudioSource>? soundSources;
         AudioClip? currentMusic;
 
-        public float MusicVolume { get; private set; }
-        public float SoundVolume { get; private set; }
+        float musicVolume;
+        float soundVolume;
+
+        public float MusicVolume => musicVolume;
+        public float SoundVolume => soundVolume;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Bootstrap()
@@ -54,8 +58,8 @@ namespace Core.Managers
                 actionOnDestroy: source => Destroy(source.gameObject));
 
             var config = GameConfig.Default;
-            MusicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(config.musicVolumeKey, config.defaultMusicVolume));
-            SoundVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(config.soundVolumeKey, config.defaultSoundVolume));
+            musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(config.musicVolumeKey, config.defaultMusicVolume));
+            soundVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(config.soundVolumeKey, config.defaultSoundVolume));
             SceneManager.sceneLoaded += OnSceneLoaded;
             PlaySceneMusic(SceneManager.GetActiveScene().name);
         }
@@ -76,17 +80,32 @@ namespace Core.Managers
         void PlaySceneMusic(string sceneName)
         {
             var config = GameConfig.Default;
-            PlayMusic(sceneName == config.MainMenuSceneName ? config.menuMusic : config.levelMusic);
+            var clip = config.MusicForScene(sceneName)
+                       ?? (config.IsMenuScene(sceneName) ? config.menuMusic : config.levelMusic);
+            PlayMusic(clip);
         }
 
-        public void PlayMusic(AudioClip? clip)
+        void PlayMusic(AudioClip? clip)
         {
             if (musicSource == null || clip == currentMusic) return;
             currentMusic = clip;
             if (clip == null) { musicSource.Stop(); return; }
             musicSource.clip = clip;
-            musicSource.volume = MusicVolume;
+            musicSource.volume = musicVolume;
             musicSource.Play();
+        }
+
+        public void SetMusicVolume(float volume)
+        {
+            musicVolume = Mathf.Clamp01(volume);
+            if (musicSource != null) musicSource.volume = musicVolume;
+            SaveVolumes();
+        }
+
+        public void SetSoundVolume(float volume)
+        {
+            soundVolume = Mathf.Clamp01(volume);
+            SaveVolumes();
         }
 
         public void PlaySound(AudioClip? clip)
@@ -97,7 +116,7 @@ namespace Core.Managers
             // Play rather than PlayOneShot: one clip per pooled source, so a reused source can
             // never have a second clip layered on top of one that is still ringing.
             source.clip = clip;
-            source.volume = SoundVolume;
+            source.volume = soundVolume;
             source.Play();
             _ = ReleaseWhenDoneAsync(source);
         }
@@ -116,25 +135,11 @@ namespace Core.Managers
             }
         }
 
-        public void SetMusicVolume(float volume)
-        {
-            MusicVolume = Mathf.Clamp01(volume);
-            if (musicSource != null) musicSource.volume = MusicVolume;
-            SaveVolumes();
-        }
-
-        public void SetSoundVolume(float volume)
-        {
-            SoundVolume = Mathf.Clamp01(volume);
-            SaveVolumes();
-        }
-
-        // PlayerPrefs only writes to disk on Save(); without it the sliders reset on every quit.
         void SaveVolumes()
         {
             var config = GameConfig.Default;
-            PlayerPrefs.SetFloat(config.musicVolumeKey, MusicVolume);
-            PlayerPrefs.SetFloat(config.soundVolumeKey, SoundVolume);
+            PlayerPrefs.SetFloat(config.musicVolumeKey, musicVolume);
+            PlayerPrefs.SetFloat(config.soundVolumeKey, soundVolume);
             PlayerPrefs.Save();
         }
     }
