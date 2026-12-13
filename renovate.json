@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["github>dacrab/renovate-config"],
+  "packageRules": [
+    {
+      "description": "No PR CI in this repo (workflows run on schedule/push only), so never automerge unchecked updates",
+      "matchPackageNames": ["*"],
+      "automerge": false
+    }
+  ],
+  "lockFileMaintenance": {
+    "automerge": false
+  },
+  "vulnerabilityAlerts": {
+    "automerge": false
+  }
+}
