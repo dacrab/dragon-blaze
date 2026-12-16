@@ -2,7 +2,7 @@
 
 A small 2D action platformer for desktop, built in Unity.
 
-Haven't played it yet? There's a build on [itch.io](https://dacrab.itch.io/unity-2d-platformer).
+**Play:** https://dacrab.itch.io/unity-2d-platformer
 
 You get a nimble hero, four levels, and plenty of ways to stay in the air — wall slides, wall jumps, a dash, and a couple of extra jumps. Enemies patrol until they spot you, then give chase. Power-ups change how you fight, dialogue moves the story along, and checkpoints keep your progress.
 
