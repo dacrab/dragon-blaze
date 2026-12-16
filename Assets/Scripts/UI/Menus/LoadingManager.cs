@@ -43,15 +43,14 @@ namespace UI.Menus
 
         void OnLevelCompleted(LevelCompletedEvent _) => LoadNextLevel();
 
-        void ISceneLoader.LoadNextLevel() => LoadNextLevel();
-        void ISceneLoader.LoadScene(string? sceneName) => _ = LoadAsync(sceneName);
-
-        void LoadNextLevel()
+        public void LoadNextLevel()
         {
             string active = SceneManager.GetActiveScene().name;
             // The last scene in levelOrder (the credits roll) has no successor and navigates itself.
             if (GameConfig.Default.TryGetNextLevel(active, out var next)) _ = LoadAsync(next);
         }
+
+        public void LoadScene(string? sceneName) => _ = LoadAsync(sceneName);
 
         async Awaitable LoadAsync(string? sceneName)
         {

@@ -37,6 +37,15 @@ namespace DragonBlaze.Tests
         }
 
         [Test]
+        public void TakeDamage_IgnoresNonPositiveAmount()
+        {
+            health.TakeDamage(0f);
+            health.TakeDamage(-10f);
+            Assert.AreEqual(health.MaxHealth, health.CurrentHealth);
+            Assert.IsTrue(health.IsAlive);
+        }
+
+        [Test]
         public void TakeDamage_ClampsToZero()
         {
             health.TakeDamage(9999f);

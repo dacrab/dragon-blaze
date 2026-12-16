@@ -21,7 +21,6 @@ namespace Gameplay.Characters.Enemies
         protected bool PlayerVisible => player == null || !player.IsInvisible;
 
         protected float Damage => config != null ? config.damage : 0f;
-        protected float Speed => config != null ? config.speed : 0f;
 
         protected virtual void Awake()
         {
@@ -33,8 +32,7 @@ namespace Gameplay.Characters.Enemies
                 Debug.LogError($"[{name}] EnemyBase requires an Animator and Health on the prefab.", this);
             if (anim != null && config != null && config.animatorController != null)
                 anim.runtimeAnimatorController = config.animatorController;
-            if (playerTransform == null) playerTransform = GameConstants.FindPlayer();
-            player = playerTransform?.GetComponent<Player>();
+            TryResolveTarget();
         }
 
         protected bool TryResolveTarget()

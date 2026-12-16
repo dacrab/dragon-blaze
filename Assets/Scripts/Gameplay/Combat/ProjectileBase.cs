@@ -7,8 +7,6 @@ using Core.Services;
 
 namespace Gameplay.Combat
 {
-    using Player = Gameplay.Characters.Player.Player;
-
     [RequireComponent(typeof(Animator), typeof(Collider2D))]
     public class ProjectileBase : MonoBehaviour
     {

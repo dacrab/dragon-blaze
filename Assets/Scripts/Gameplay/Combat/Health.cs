@@ -78,16 +78,16 @@ namespace Gameplay.Combat
             iframesCts = null;
         }
 
-        void OnRespawn(PlayerRespawnEvent _) => ResetState(true);
+        void OnRespawn(PlayerRespawnEvent _) => ResetState();
 
         /// <summary>Restores full health and clears death/i-frame state.</summary>
-        void ResetState(bool clearIFrames)
+        void ResetState()
         {
             currentHealth = maxHealth;
             dead = false;
             invulnerable = false;
             IgnoreOverlappingColliders(false);
-            if (clearIFrames) CancelIFrames();
+            CancelIFrames();
             sprite.color = normalColor;
             SetComponentsEnabled(true);
             foreach (var col in ownColliders)
@@ -100,14 +100,8 @@ namespace Gameplay.Combat
 
         public void TakeDamage(float damage)
         {
-            if (invulnerable || dead) return;
-            currentHealth = Mathf.Max(0, currentHealth - damage);
-            NotifyHealthChanged();
-            if (currentHealth <= 0)
-            {
-                Die();
-                return;
-            }
+            if (invulnerable || dead || damage <= 0f) return;
+            if (ReduceHealth(damage)) return;
 
             anim.SetTrigger(GameConstants.Anim.Hurt);
             CancelIFrames();
@@ -121,9 +115,17 @@ namespace Gameplay.Combat
         public void TakeDamagePerSecond(float amount)
         {
             if (invulnerable || dead || amount <= 0f) return;
+            ReduceHealth(amount);
+        }
+
+        /// <summary>Applies damage and dies on zero. Returns true when the hit was fatal.</summary>
+        bool ReduceHealth(float amount)
+        {
             currentHealth = Mathf.Max(0, currentHealth - amount);
             NotifyHealthChanged();
-            if (currentHealth <= 0) Die();
+            if (currentHealth > 0) return false;
+            Die();
+            return true;
         }
 
         public void Heal(float value)

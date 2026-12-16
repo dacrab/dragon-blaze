@@ -10,9 +10,7 @@ namespace UI.Managers
 {
     public sealed partial class UIManager
     {
-        public void NewGame() => StartNewGame();
-
-        public static void StartNewGame()
+        public void NewGame()
         {
             var gameManager = ServiceLocator.Get<IGameManager>();
             gameManager?.ResetCoins();

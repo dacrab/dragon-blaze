@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,20 +13,13 @@ namespace UI.Menus
         [SerializeField] float transitionTime = 2f;
 
         int currentIndex;
-        Color[] baseColors;
         InputReader? inputReader;
         CancellationTokenSource? loopCts;
 
         void Start()
         {
             if (backgrounds is not { Length: > 0 }) return;
-            baseColors = new Color[backgrounds.Length];
-            for (int i = 0; i < backgrounds.Length; i++)
-            {
-                baseColors[i] = backgrounds[i].color;
-                backgrounds[i].color = new(baseColors[i].r, baseColors[i].g, baseColors[i].b, 0);
-            }
-            backgrounds[0].color = baseColors[0];
+            for (int i = 0; i < backgrounds.Length; i++) SetAlpha(backgrounds[i], i == 0 ? 1f : 0f);
             loopCts?.Cancel();
             loopCts?.Dispose();
             loopCts = new CancellationTokenSource();

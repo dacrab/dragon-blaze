@@ -96,7 +96,6 @@ To add content: add the scene to `levelOrder` + Build Settings; `TryGetNextLevel
 - Damage: single hits go through `CombatExtensions.DamagePlayer` (invisible players are immune); damage-over-time uses `Health.TakeDamagePerSecond`, which bypasses i-frame arming (FireTrap).
 - Player power-ups apply timed stat modifiers (`IPlayer.AddModifier`) or cancellable timed invisibility (`IPlayer.SetInvisibilityFor`); both revert on respawn/scene change.
 - Room activation is data-driven: `Room.startActive` flags initially live rooms; all other rooms spawn enemies on player entry.
-- `Spikehead.maxAttackDistance` bounds each lunge so the trap can never fly off-level.
 - Contact hazards pick a class by intent: `ContactDamage` hits once on entry, `FireTrap` applies damage-per-second on `OnTriggerStay2D`. Never apply a raw damage value per physics step — that scales with framerate.
 - Enemy facing has one owner: `SpriteFacing` writes `localScale` for both patrol and chase, so they cannot fight over it.
 - Cursor state has one owner: `GameStateManager.ApplyState` derives it from `StateSettings`; UI screens only change game state and never write `Cursor` directly.

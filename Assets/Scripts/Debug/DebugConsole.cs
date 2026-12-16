@@ -5,7 +5,6 @@ using Core.Managers;
 using Core.Services;
 using Core.State;
 using Gameplay.Combat;
-using Gameplay.Characters.Player;
 
 namespace Core.Debug
 {
@@ -15,7 +14,6 @@ namespace Core.Debug
     /// </summary>
     public sealed class DebugConsole : MonoBehaviour
     {
-        Player player;
         Health playerHealth;
         bool godMode;
 
@@ -51,7 +49,6 @@ namespace Core.Debug
         {
             var playerTransform = GameConstants.FindPlayer();
             if (playerTransform == null) return;
-            player = playerTransform.GetComponent<Player>();
             playerHealth = playerTransform.GetComponent<Health>();
             // Re-apply god mode to the freshly resolved player (new level) so the toggle stays meaningful.
             if (godMode) playerHealth?.SetInvulnerable(true);
@@ -66,7 +63,6 @@ namespace Core.Debug
         void ToggleGodMode()
         {
             godMode = !godMode;
-            // Real damage immunity, not invisibility: god mode previously made the player translucent but still hurt.
             playerHealth?.SetInvulnerable(godMode);
         }
     }

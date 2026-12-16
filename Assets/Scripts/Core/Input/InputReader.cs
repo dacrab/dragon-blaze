@@ -10,99 +10,64 @@ namespace Core.Input
         public const string ResourceKey = nameof(InputReader);
 
         const string GameplayMap = "Gameplay";
-        const string UIMap = "UI";
-        const string NavigateAction = "Navigate";
-        const string SubmitAction = "Submit";
 
         [SerializeField] InputActionAsset inputActions;
 
         public event Action<float>? MoveEvent;
-        public event Action? JumpEvent, JumpCanceledEvent, DashEvent, AttackEvent, InteractEvent, PauseEvent, SubmitEvent;
-        public event Action<Vector2>? NavigateEvent;
-
-        InputActionMap? gameplayMap, uiMap;
-        (string name, Action<InputAction.CallbackContext> performed, Action<InputAction.CallbackContext>? canceled)[] gameplayActions;
+        public event Action? JumpEvent, JumpCanceledEvent, DashEvent, AttackEvent, InteractEvent, PauseEvent;
 
         static InputReader? instance;
+        InputActionMap? gameplayMap;
 
         /// <summary>Resolves the shared reader from Resources so no scene wiring is required. Null when the asset is missing.</summary>
         public static InputReader? Instance
         {
             get
             {
-                if (instance != null) return instance;
-                instance = Resources.Load<InputReader>(ResourceKey);
+                if (instance == null) instance = Resources.Load<InputReader>(ResourceKey);
                 // A loaded ScriptableObject may not have had OnEnable run, so bind explicitly.
-                if (instance != null && !instance.HasActionMaps) instance.Bind();
+                instance?.EnsureBound();
                 return instance;
             }
         }
 
-        internal bool HasActionMaps => gameplayMap != null && uiMap != null;
+        internal bool HasActionMaps => gameplayMap != null;
 
-        void OnEnable() => Bind();
+        void OnEnable() => EnsureBound();
 
-        void Bind()
+        void OnDisable() => inputActions?.Disable();
+
+        void EnsureBound()
         {
-            if (inputActions == null || HasActionMaps) return;
-            gameplayMap = inputActions.FindActionMap(GameplayMap);
-            uiMap = inputActions.FindActionMap(UIMap);
-            gameplayActions ??= new[]
+            if (gameplayMap == null && inputActions != null)
             {
-                ("Move", (Action<InputAction.CallbackContext>)OnMove, (Action<InputAction.CallbackContext>)OnMoveCanceled),
-                ("Jump", (Action<InputAction.CallbackContext>)OnJump, (Action<InputAction.CallbackContext>)OnJumpCanceled),
-                ("Dash", (Action<InputAction.CallbackContext>)OnDash, null),
-                ("Attack", (Action<InputAction.CallbackContext>)OnAttack, null),
-                ("Interact", (Action<InputAction.CallbackContext>)OnInteract, null),
-                ("Pause", (Action<InputAction.CallbackContext>)OnPause, null),
-            };
-
-            if (gameplayMap != null)
-            {
-                gameplayMap.Enable();
-                foreach (var (name, performed, canceled) in gameplayActions)
+                gameplayMap = inputActions.FindActionMap(GameplayMap);
+                if (gameplayMap == null)
                 {
-                    var action = gameplayMap.FindAction(name);
-                    if (action == null)
-                    {
-                        Debug.LogError($"[InputReader] Missing action '{name}' in '{GameplayMap}' map.");
-                        continue;
-                    }
-                    action.performed += performed;
-                    if (canceled != null) action.canceled += canceled;
+                    Debug.LogError($"[InputReader] Missing action map '{GameplayMap}'.");
+                    return;
                 }
-            }
 
-            if (uiMap != null)
-            {
-                var navigate = uiMap.FindAction(NavigateAction);
-                if (navigate != null) navigate.performed += OnNavigate;
-                else Debug.LogError($"[InputReader] Missing action '{NavigateAction}' in '{UIMap}' map.");
-                var submit = uiMap.FindAction(SubmitAction);
-                if (submit != null) submit.performed += OnSubmit;
-                else Debug.LogError($"[InputReader] Missing action '{SubmitAction}' in '{UIMap}' map.");
+                BindAction("Move", OnMove, OnMoveCanceled);
+                BindAction("Jump", OnJump, OnJumpCanceled);
+                BindAction("Dash", OnDash, null);
+                BindAction("Attack", OnAttack, null);
+                BindAction("Interact", OnInteract, null);
+                BindAction("Pause", OnPause, null);
             }
+            gameplayMap?.Enable();
         }
 
-        void OnDisable()
+        void BindAction(string name, Action<InputAction.CallbackContext> performed, Action<InputAction.CallbackContext>? canceled)
         {
-            if (inputActions == null) return;
-            inputActions.Disable();
-            if (gameplayMap != null)
-                foreach (var (name, performed, canceled) in gameplayActions)
-                {
-                    var action = gameplayMap.FindAction(name);
-                    if (action == null) continue;
-                    action.performed -= performed;
-                    if (canceled != null) action.canceled -= canceled;
-                }
-            if (uiMap != null)
+            var action = gameplayMap!.FindAction(name);
+            if (action == null)
             {
-                var navigate = uiMap.FindAction(NavigateAction);
-                if (navigate != null) navigate.performed -= OnNavigate;
-                var submit = uiMap.FindAction(SubmitAction);
-                if (submit != null) submit.performed -= OnSubmit;
+                Debug.LogError($"[InputReader] Missing action '{name}' in '{GameplayMap}' map.");
+                return;
             }
+            action.performed += performed;
+            if (canceled != null) action.canceled += canceled;
         }
 
         void OnMove(InputAction.CallbackContext ctx) => MoveEvent?.Invoke(ctx.ReadValue<float>());
@@ -113,13 +78,14 @@ namespace Core.Input
         void OnAttack(InputAction.CallbackContext _) => AttackEvent?.Invoke();
         void OnInteract(InputAction.CallbackContext _) => InteractEvent?.Invoke();
         void OnPause(InputAction.CallbackContext _) => PauseEvent?.Invoke();
-        void OnNavigate(InputAction.CallbackContext ctx) => NavigateEvent?.Invoke(ctx.ReadValue<Vector2>());
-        void OnSubmit(InputAction.CallbackContext _) => SubmitEvent?.Invoke();
 
-        /// <summary>Menu/dialogue mode: gameplay actions off, UI navigation on.</summary>
+        /// <summary>Menu/dialogue mode: gameplay actions off; the UI map stays enabled for EventSystem navigation.</summary>
         public void EnableUIInput() => gameplayMap?.Disable();
 
-        /// <summary>Back to play mode. The UI map stays enabled so Navigate/Submit keep working during gameplay.</summary>
+        /// <summary>Back to play mode.</summary>
         public void EnableGameplayInput() => gameplayMap?.Enable();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset() => instance = null;
     }
 }

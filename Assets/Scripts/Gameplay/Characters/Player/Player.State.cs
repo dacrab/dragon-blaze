@@ -46,7 +46,7 @@ namespace Gameplay.Characters.Player
             col.GetComponent<Animator>()?.SetTrigger(GameConstants.Anim.Activate);
         }
 
-        public void SetInvisibility(bool invisible)
+        void SetInvisibility(bool invisible)
         {
             IsInvisible = invisible;
             sprite.color = invisible ? config.invisibleColor : Color.white;
