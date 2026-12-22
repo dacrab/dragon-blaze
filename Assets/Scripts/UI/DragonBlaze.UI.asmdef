@@ -4,6 +4,7 @@
     "references": [
         "DragonBlaze.Core",
         "DragonBlaze.Gameplay",
+        "PrimeTween.Runtime",
         "Unity.InputSystem",
         "Unity.TextMeshPro"
     ],

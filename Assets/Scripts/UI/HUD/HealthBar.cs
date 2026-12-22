@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Core.Constants;
 using Core.Events;
+using Gameplay.Combat;
 
 namespace UI.HUD
 {
@@ -8,14 +10,27 @@ namespace UI.HUD
     {
         [SerializeField] Image currentHealthBar;
 
-        // Push-based: the player raises HealthChangedEvent, so no polling or player reference is needed here.
-        void OnEnable() => EventBus.Subscribe<HealthChangedEvent>(UpdateHealthUI);
+        void OnEnable()
+        {
+            EventBus.Subscribe<HealthChangedEvent>(UpdateHealthUI);
+            // The player may have raised its initial HealthChangedEvent before this bar subscribed.
+            RefreshFromPlayer();
+        }
+
         void OnDisable() => EventBus.Unsubscribe<HealthChangedEvent>(UpdateHealthUI);
 
-        void UpdateHealthUI(HealthChangedEvent e)
+        void RefreshFromPlayer()
         {
-            if (e.Max > 0 && currentHealthBar != null)
-                currentHealthBar.fillAmount = e.Current / e.Max;
+            var health = GameConstants.FindPlayer()?.GetComponent<Health>();
+            if (health != null) UpdateHealthUI(health.CurrentHealth, health.MaxHealth);
+        }
+
+        void UpdateHealthUI(HealthChangedEvent e) => UpdateHealthUI(e.Current, e.Max);
+
+        void UpdateHealthUI(float current, float max)
+        {
+            if (max > 0 && currentHealthBar != null)
+                currentHealthBar.fillAmount = current / max;
         }
     }
 }

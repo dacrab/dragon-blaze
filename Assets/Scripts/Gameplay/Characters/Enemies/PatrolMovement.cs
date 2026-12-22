@@ -4,7 +4,6 @@ using Core.Physics;
 
 namespace Gameplay.Characters.Enemies
 {
-    [RequireComponent(typeof(Animator))]
     public sealed class PatrolMovement : MonoBehaviour
     {
         [SerializeField] Transform leftEdge, rightEdge, enemy;

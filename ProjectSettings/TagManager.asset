@@ -2,17 +2,18 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!78 &1
 TagManager:
-  serializedVersion: 2
+  serializedVersion: 3
   tags:
   - Ground
   - Enemy
   - Checkpoint
   - PowerUp
-  - platform
+  - Platform
   - Coin
   - NPC
-  - FxTemporaire
   - MagicStone
+  - Hazard
+  - Health
   layers:
   - Default
   - TransparentFX
@@ -47,11 +48,14 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 2233872901
+    locked: 0
   - name: Default
     uniqueID: 0
     locked: 0
-  - name: Background
-    uniqueID: 2233872901
+  - name: Ground
+    uniqueID: 2649148703
     locked: 0
   - name: Foreground
     uniqueID: 2519254405
@@ -59,12 +63,11 @@ TagManager:
   - name: Player
     uniqueID: 960489153
     locked: 0
-  - name: Ground
-    uniqueID: 2649148703
-    locked: 0
   - name: Particles
     uniqueID: 1408017873
     locked: 0
   - name: UI
     uniqueID: 1747819183
     locked: 0
+  m_RenderingLayers:
+  - Default

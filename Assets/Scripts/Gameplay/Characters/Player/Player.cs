@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using UnityEngine;
 using Core.Constants;
@@ -10,7 +9,6 @@ using Gameplay.Combat;
 namespace Gameplay.Characters.Player
 {
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D), typeof(Animator))]
-    [RequireComponent(typeof(SpriteRenderer))]
     public sealed partial class Player : MonoBehaviour, IPlayer
     {
         [Header("Config")]
@@ -24,12 +22,11 @@ namespace Gameplay.Characters.Player
         [Header("Effects")]
         [SerializeField] ParticleSystem wallSlideParticles;
         [SerializeField] GameObject jumpVfx, dashVfx, deathVfx;
-        [SerializeField] AudioClip checkpointSound;
+        [SerializeField] AudioClip checkpointSound, jumpSound, dashSound;
 
         Rigidbody2D rb;
         BoxCollider2D box;
         Animator anim;
-        SpriteRenderer sprite;
 
         float horizontalInput, coyoteTimer, attackTimer, wallJumpTimer;
         int jumpCount, fireballIndex, groundedId, runId;
@@ -38,10 +35,9 @@ namespace Gameplay.Characters.Player
         Vector3 spawnPosition;
         readonly PlayerStats stats = new();
         InputReader? inputReader;
-        CancellationTokenSource? dashCts, invisibilityCts;
+        CancellationTokenSource? dashCts;
         float dashRestoreGravity;
 
-        public bool IsInvisible { get; private set; }
         public bool IsGrounded { get; private set; }
         Transform IPlayer.Transform => transform;
         public float Damage => config.baseDamage * stats.Factor(PlayerStat.Damage);
@@ -53,7 +49,6 @@ namespace Gameplay.Characters.Player
             rb = GetComponent<Rigidbody2D>();
             box = GetComponent<BoxCollider2D>();
             anim = GetComponent<Animator>();
-            sprite = GetComponent<SpriteRenderer>();
             groundedId = Animator.StringToHash(GameConstants.Anim.Grounded);
             runId = Animator.StringToHash(GameConstants.Anim.Run);
             // Remember where the level starts so a respawn without a checkpoint still has somewhere to go.
@@ -93,7 +88,6 @@ namespace Gameplay.Characters.Player
                 inputReader.AttackEvent -= OnAttack;
             }
             CancelDash();
-            CancelInvisibility();
             EventBus.Unsubscribe<DialogueStateChangedEvent>(OnDialogueChanged);
             EventBus.Unsubscribe<PlayerDiedEvent>(OnDeath);
             EventBus.Unsubscribe<PlayerRespawnEvent>(OnRespawn);

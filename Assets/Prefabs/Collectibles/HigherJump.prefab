@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6739222159707649313}
   m_Layer: 0
   m_Name: HigherJump
-  m_TagString: Untagged
+  m_TagString: PowerUp
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 1775669009216684005, guid: a2c110585eb710b408972fbc3b96136d, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c49a59c50bb65e2acb817cca8a663967, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -108,7 +108,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   effect: {fileID: 11400000, guid: 4c28dd791fafca30498c427045aa0c01, type: 2}
   pickupSound: {fileID: 8300000, guid: 38bbe92ac98eb3641ab4a4946e4ce512, type: 3}
-  pickupEffect: {fileID: 0}
+  pickupEffect: {fileID: 19800006, guid: 8fc06027b01064e4f885fd8dd2929310, type: 3}
 --- !u!61 &276244895607566802
 BoxCollider2D:
   m_ObjectHideFlags: 0

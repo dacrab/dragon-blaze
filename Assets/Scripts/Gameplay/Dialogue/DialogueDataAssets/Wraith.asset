@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Wraith
   m_EditorClassIdentifier: 
   speakerName: 'Spectra, the Wise Wraith  '
+  dialogueSound: {fileID: 8300000, guid: 2053a4f38ab30d7d0a690517c7c7c9cb, type: 3}
   paragraphs:
   - "Ah, Pyroth, you\u2019ve stirred from your slumber. The world has grown colder,
     and the echoes of our kind have faded. The Ashen Plains await, where the whispers

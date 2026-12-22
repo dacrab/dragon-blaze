@@ -1,4 +1,3 @@
-using System;
 using System.Threading;
 using UnityEngine;
 using Core.Constants;
@@ -14,7 +13,6 @@ namespace Gameplay.Characters.Player
         void OnDeath(PlayerDiedEvent _)
         {
             SpawnVfx(deathVfx);
-            anim.SetTrigger(GameConstants.Anim.Die);
         }
 
         void OnRespawn(PlayerRespawnEvent _)
@@ -26,13 +24,13 @@ namespace Gameplay.Characters.Player
             checkpoint = null;
             stats.Clear();
             CancelDash();
-            CancelInvisibility();
             jumpCount = config.extraJumps;
             coyoteTimer = config.coyoteTime;
             wallJumpTimer = 0;
             wallSliding = false;
             interacting = false;
             attackTimer = 0;
+            anim.ResetTrigger(GameConstants.Anim.Die);
             anim.SetTrigger(GameConstants.Anim.Respawn);
         }
 
@@ -44,25 +42,6 @@ namespace Gameplay.Characters.Player
             ServiceLocator.Get<IAudioManager>()?.PlaySound(checkpointSound);
             col.enabled = false;
             col.GetComponent<Animator>()?.SetTrigger(GameConstants.Anim.Activate);
-        }
-
-        void SetInvisibility(bool invisible)
-        {
-            IsInvisible = invisible;
-            sprite.color = invisible ? config.invisibleColor : Color.white;
-        }
-
-        public void SetInvisibilityFor(float duration)
-        {
-            ReplaceCts(ref invisibilityCts);
-            _ = InvisibilityTimeoutAsync(duration, invisibilityCts!.Token);
-        }
-
-        /// <summary>Cancels any pending invisibility timer and restores visibility.</summary>
-        void CancelInvisibility()
-        {
-            ReplaceCts(ref invisibilityCts, replace: false);
-            if (IsInvisible) SetInvisibility(false);
         }
 
         /// <summary>Cancels and disposes the previous source so timers don't leak across resets.</summary>
@@ -78,20 +57,6 @@ namespace Gameplay.Characters.Player
         }
 
         public bool HasCheckpoint() => checkpoint != null;
-
-        async Awaitable InvisibilityTimeoutAsync(float duration, CancellationToken ct)
-        {
-            try
-            {
-                SetInvisibility(true);
-                await Awaitable.WaitForSecondsAsync(duration, ct);
-            }
-            catch (OperationCanceledException)
-            {
-                return;
-            }
-            SetInvisibility(false);
-        }
 
         public void AddModifier(PlayerStat stat, float factor, float duration) => stats.Add(stat, factor, duration);
 

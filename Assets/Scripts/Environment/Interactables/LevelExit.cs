@@ -2,6 +2,8 @@ using UnityEngine;
 using Core.Constants;
 using Core.Events;
 using Core.Input;
+using Core.Pooling;
+using Core.State;
 
 namespace Environment.Interactables
 {
@@ -46,6 +48,7 @@ namespace Environment.Interactables
 
         void OnInteract()
         {
+            if (!GameStateManager.IsCurrentlyPlaying) return;
             if (!playerInTrigger || used) return;
             used = true;
             playerInTrigger = false;
@@ -56,12 +59,8 @@ namespace Environment.Interactables
             EventBus.Raise(new LevelCompletedEvent());
         }
 
-        void PlayParticles()
-        {
-            if (interactParticleSystemPrefab == null) return;
-            var instance = Instantiate(interactParticleSystemPrefab, transform.position, Quaternion.identity);
-            Destroy(instance, 2f);
-        }
+        void PlayParticles() =>
+            VfxPool.Spawn(interactParticleSystemPrefab, transform.position, Quaternion.identity);
 
         void SetIndicator(bool visible)
         {

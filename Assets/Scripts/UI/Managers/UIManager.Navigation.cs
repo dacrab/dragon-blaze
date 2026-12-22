@@ -22,16 +22,6 @@ namespace UI.Managers
             ServiceLocator.Get<ISceneLoader>()?.LoadScene(
                 ServiceLocator.Get<IGameManager>()?.GetLastSavedLevelName() ?? GameConfig.Default.FirstLevelSceneName);
 
-        public void GameOver(PlayerDiedEvent _)
-        {
-            if (gameOverScreen == null || gameOverScreen.activeInHierarchy) return;
-            // Game over owns the screen: leaving pause open stacks two overlays and keeps timeScale at 0.
-            DismissPause();
-            gameOverScreen.SetActive(true);
-            ServiceLocator.Get<IGameStateManager>()?.ChangeState(GameState.GameOver);
-            ServiceLocator.Get<IAudioManager>()?.PlaySound(gameOverSound);
-        }
-
         public void Restart()
         {
             var player = ServiceLocator.Get<IPlayer>();
@@ -40,7 +30,7 @@ namespace UI.Managers
             if (player != null && player.HasCheckpoint() && stateManager?.CurrentState == GameState.GameOver)
             {
                 DismissPause();
-                gameOverScreen?.SetActive(false);
+                HideGameOver();
                 EventBus.Raise(new PlayerRespawnEvent());
                 return;
             }
@@ -80,25 +70,12 @@ namespace UI.Managers
             EventBus.Raise(new GamePausedEvent(true));
         }
 
-        /// <summary>Closes the pause overlay without touching the game state; used when game over or a scene change takes over.</summary>
-        void DismissPause()
-        {
-            if (pauseScreen != null && pauseScreen.activeInHierarchy) pauseScreen.SetActive(false);
-        }
-
         public void ResumeGame()
         {
             if (pauseScreen == null || !pauseScreen.activeInHierarchy) return;
 
             pauseScreen.SetActive(false);
             EventBus.Raise(new GamePausedEvent(false));
-        }
-
-        public void ShowLoadingScreen(bool show) => loadingScreen?.SetActive(show);
-
-        public void UpdateLoadingImage(float progress)
-        {
-            if (loadingImage != null) loadingImage.fillAmount = progress;
         }
     }
 }

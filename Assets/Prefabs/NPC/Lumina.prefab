@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1478842822519941642}
   - component: {fileID: 799190740164150790}
-  m_Layer: 10
+  m_Layer: 0
   m_Name: Robe
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -81,7 +81,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2355770869149070749, guid: 7c71acf645736fa02b24a433c8145c4c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4c53ac0a5086cf63dbf55a8554483997, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -89,7 +89,7 @@ SpriteRenderer:
   m_Size: {x: 2.52, y: 3.61}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!1 &1460779579518325314
 GameObject:
@@ -101,8 +101,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6214931896547648508}
   - component: {fileID: 8856616657697428657}
-  m_Layer: 10
-  m_Name: Right arm
+  m_Layer: 0
+  m_Name: RightArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -172,7 +172,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 8741003424981356038, guid: 7c71acf645736fa02b24a433c8145c4c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 3296896313169add1ae044e4b2f9ee55, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -180,7 +180,7 @@ SpriteRenderer:
   m_Size: {x: 1.7, y: 1.09}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!1 &3744181173870955098
 GameObject:
@@ -192,7 +192,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2539494884436595257}
   - component: {fileID: 2539494884436595262}
-  m_Layer: 10
+  m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -250,8 +250,9 @@ GameObject:
   - component: {fileID: 3613163803152599292}
   - component: {fileID: 7773831826600658568}
   - component: {fileID: 5643242302305898983}
+  - component: {fileID: 4262965191780779325}
   m_Layer: 0
-  m_Name: keyboard_e
+  m_Name: InteractPrompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -266,7 +267,7 @@ Transform:
   m_GameObject: {fileID: 4672539384006752495}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0.14, y: 1.89, z: 0.051021215}
+  m_LocalPosition: {x: 0.14, y: 1.89, z: 0}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -317,8 +318,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1775712891
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: b88dbf0232728f57f96ee3cd18f73870, type: 3}
@@ -329,7 +330,7 @@ SpriteRenderer:
   m_Size: {x: 0.64, y: 0.64}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!95 &5643242302305898983
 Animator:
@@ -353,6 +354,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &4262965191780779325
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4672539384006752495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ba53549f04593b7cb57d6d0a349e34f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DragonBlaze.Core::Core.Input.InputPromptSprite
+  keyboardSprite: {fileID: 21300000, guid: b88dbf0232728f57f96ee3cd18f73870, type: 3}
+  gamepadSprite: {fileID: 21300000, guid: b11a81485889288d09d28473cf128df1, type: 3}
 --- !u!1 &5933772434403394579
 GameObject:
   m_ObjectHideFlags: 0
@@ -365,7 +380,7 @@ GameObject:
   - component: {fileID: 5933772434403394582}
   m_Layer: 0
   m_Name: Lumina
-  m_TagString: Untagged
+  m_TagString: NPC
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -379,7 +394,7 @@ Transform:
   m_GameObject: {fileID: 5933772434403394579}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.008726558, w: 0.999962}
-  m_LocalPosition: {x: -52.62, y: 7.19, z: 0.06937843}
+  m_LocalPosition: {x: -52.62, y: 7.19, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -414,8 +429,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8686383433673231633}
   - component: {fileID: 7192826446349504333}
-  m_Layer: 10
-  m_Name: Left Arm
+  m_Layer: 0
+  m_Name: LeftArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -485,7 +500,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3519129243157595439, guid: 7c71acf645736fa02b24a433c8145c4c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2ed7585e51c7a383fa279e8dba17c38f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -493,5 +508,5 @@ SpriteRenderer:
   m_Size: {x: 1.64, y: 1.09}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0

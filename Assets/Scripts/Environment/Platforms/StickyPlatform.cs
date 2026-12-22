@@ -8,7 +8,7 @@ namespace Environment.Platforms
     [RequireComponent(typeof(Collider2D))]
     public sealed class StickyPlatform : MonoBehaviour
     {
-        readonly HashSet<Transform> riders = new();
+        readonly Dictionary<Transform, Transform?> riders = new();
 
         void OnEnable() => EventBus.Subscribe<PlayerRespawnEvent>(DetachAll);
 
@@ -22,8 +22,9 @@ namespace Environment.Platforms
         void OnTriggerEnter2D(Collider2D collision)
         {
             if (!collision.CompareTag(GameConstants.Tags.Player) || !HasUniformScale()) return;
-            // Parent the rider to the platform so it inherits the platform's motion.
-            if (riders.Add(collision.transform)) collision.transform.SetParent(transform);
+            // Parent the rider to the platform so it inherits the platform's motion; remember where it came from.
+            if (riders.TryAdd(collision.transform, collision.transform.parent))
+                collision.transform.SetParent(transform, true);
         }
 
         void OnTriggerExit2D(Collider2D collision)
@@ -33,13 +34,14 @@ namespace Environment.Platforms
 
         void Detach(Transform rider)
         {
-            if (rider != null && riders.Remove(rider)) rider.SetParent(null);
+            if (rider != null && riders.Remove(rider, out var originalParent))
+                rider.SetParent(originalParent, true);
         }
 
         void DetachAll(PlayerRespawnEvent _)
         {
-            foreach (var rider in riders)
-                if (rider != null) rider.SetParent(null);
+            foreach (var pair in riders)
+                if (pair.Key != null) pair.Key.SetParent(pair.Value, true);
             riders.Clear();
         }
 

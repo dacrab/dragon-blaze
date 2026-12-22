@@ -21,7 +21,7 @@ namespace Environment.Traps
             if (!GameStateManager.IsCurrentlyPlaying) return;
             cooldownTimer += Time.deltaTime;
             if (cooldownTimer < attackCooldown) return;
-            if (ServiceLocator.Get<IPlayer>() is not { IsInvisible: false }) return;
+            if (ServiceLocator.Get<IPlayer>() == null) return;
             Attack();
         }
 

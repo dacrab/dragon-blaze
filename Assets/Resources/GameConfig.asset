@@ -26,6 +26,15 @@ MonoBehaviour:
   defaultMusicVolume: 0.5
   menuMusic: {fileID: 8300000, guid: 3d4f9020160ce2b28b8b753a866703e2, type: 3}
   levelMusic: {fileID: 8300000, guid: 06bbee867c4cda34c9a65ca6a3f86b10, type: 3}
+  sceneMusic:
+  - sceneName: Level1
+    clip: {fileID: 8300000, guid: 16d2bf7c1a8954e4aa069832325e4804, type: 3}
+  - sceneName: Level2
+    clip: {fileID: 8300000, guid: 8bb3421617a1a0dee9a6af422deba6f8, type: 3}
+  - sceneName: Level3
+    clip: {fileID: 8300000, guid: c09ccf83dce6ca83d8e2f64269524d2c, type: 3}
+  - sceneName: Level4
+    clip: {fileID: 8300000, guid: d97b382bc5590cd4b95900ae02e87a89, type: 3}
   navigationThreshold: 0.5
   uiClickSound: {fileID: 8300000, guid: 917862a6fab3db5409ac24e5c3cd8a4f, type: 3}
   saveFileName: savefile.json

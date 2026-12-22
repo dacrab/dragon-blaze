@@ -11,8 +11,9 @@ GameObject:
   - component: {fileID: 5285274773330251098}
   - component: {fileID: 6830916868064400440}
   - component: {fileID: 2513055939927406091}
+  - component: {fileID: 568039219911403749}
   m_Layer: 0
-  m_Name: keyboard_e
+  m_Name: InteractPrompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -27,7 +28,7 @@ Transform:
   m_GameObject: {fileID: 396576321150136277}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.94, y: 1, z: 0.051021215}
+  m_LocalPosition: {x: 2.94, y: 1, z: 0}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -78,8 +79,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: -1775712891
+  m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: b88dbf0232728f57f96ee3cd18f73870, type: 3}
@@ -90,7 +91,7 @@ SpriteRenderer:
   m_Size: {x: 0.64, y: 0.64}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!95 &2513055939927406091
 Animator:
@@ -114,6 +115,20 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &568039219911403749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 396576321150136277}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ba53549f04593b7cb57d6d0a349e34f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DragonBlaze.Core::Core.Input.InputPromptSprite
+  keyboardSprite: {fileID: 21300000, guid: b88dbf0232728f57f96ee3cd18f73870, type: 3}
+  gamepadSprite: {fileID: 21300000, guid: b11a81485889288d09d28473cf128df1, type: 3}
 --- !u!1 &1769094007287495985
 GameObject:
   m_ObjectHideFlags: 0
@@ -124,8 +139,8 @@ GameObject:
   m_Component:
   - component: {fileID: 6554832338424335503}
   - component: {fileID: 8512272808052390850}
-  m_Layer: 10
-  m_Name: Right arm
+  m_Layer: 0
+  m_Name: RightArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -195,7 +210,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 3681225767537819078, guid: cf20e8bfe46c97041a74341242ba46fc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 33eab6a583fbb9007820528c4bd4892e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -203,7 +218,7 @@ SpriteRenderer:
   m_Size: {x: 1.7, y: 1.09}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!1 &4096412842700988762
 GameObject:
@@ -217,7 +232,7 @@ GameObject:
   - component: {fileID: 4096412842700988764}
   m_Layer: 0
   m_Name: Emberon
-  m_TagString: Untagged
+  m_TagString: NPC
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -266,7 +281,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3456151857921195338}
   - component: {fileID: 3456151857921195341}
-  m_Layer: 10
+  m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -323,8 +338,8 @@ GameObject:
   m_Component:
   - component: {fileID: 5426328925442189875}
   - component: {fileID: 4132752653883576406}
-  m_Layer: 10
-  m_Name: Head and Body
+  m_Layer: 0
+  m_Name: HeadAndBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -394,7 +409,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -6080390898472339066, guid: cf20e8bfe46c97041a74341242ba46fc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 50a3f40ad6f8d3046b282d1134731074, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -402,7 +417,7 @@ SpriteRenderer:
   m_Size: {x: 2.49, y: 3.62}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!1 &5961534769528776257
 GameObject:
@@ -414,8 +429,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8377985430127075938}
   - component: {fileID: 8005890932853678142}
-  m_Layer: 10
-  m_Name: Left Arm
+  m_Layer: 0
+  m_Name: LeftArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -485,7 +500,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -6028874987357483732, guid: cf20e8bfe46c97041a74341242ba46fc, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 4b2b74e96f00da237a3ffe7b6b17a19f, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -493,5 +508,5 @@ SpriteRenderer:
   m_Size: {x: 1.64, y: 1.09}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0

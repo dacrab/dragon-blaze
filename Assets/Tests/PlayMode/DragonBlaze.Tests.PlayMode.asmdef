@@ -6,6 +6,9 @@
         "DragonBlaze.Gameplay",
         "DragonBlaze.Environment",
         "DragonBlaze.UI",
+        "Unity.Cinemachine",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -39,6 +39,9 @@ namespace Gameplay.Characters.NPCs
         void OnInteract()
         {
             if (dialogueText == null || !IsWithinRange()) return;
+            // Dialogue must stay interactable so the same key advances it; pause/gameover/menu must not.
+            var state = ServiceLocator.Get<IGameStateManager>()?.CurrentState;
+            if (state is not (GameState.Gameplay or GameState.Dialogue)) return;
             ServiceLocator.Get<IDialogueController>()?
                 .DisplayNextParagraph(dialogueText, dialogueSound ?? dialogueText.dialogueSound);
         }

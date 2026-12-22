@@ -1,11 +1,10 @@
 using UnityEngine;
 using Core.Constants;
+using Core.Events;
 using Gameplay.Combat;
 
 namespace Gameplay.Characters.Enemies
 {
-    using Player = Gameplay.Characters.Player.Player;
-
     [RequireComponent(typeof(Animator), typeof(Health))]
     public abstract class EnemyBase : MonoBehaviour
     {
@@ -16,9 +15,8 @@ namespace Gameplay.Characters.Enemies
         protected Collider2D? col;
         protected Health? health;
         protected PatrolMovement? patrol;
-        protected Player? player;
         protected bool IsDead => health != null && !health.IsAlive;
-        protected bool PlayerVisible => player == null || !player.IsInvisible;
+        protected bool PlayerDead { get; private set; }
 
         protected float Damage => config != null ? config.damage : 0f;
 
@@ -38,14 +36,41 @@ namespace Gameplay.Characters.Enemies
         protected bool TryResolveTarget()
         {
             if (playerTransform == null) playerTransform = GameConstants.FindPlayer();
-            if (player == null && playerTransform != null) player = playerTransform.GetComponent<Player>();
             return playerTransform != null;
+        }
+
+        protected virtual void OnEnable()
+        {
+            EventBus.Subscribe<PlayerDiedEvent>(OnPlayerDied);
+            EventBus.Subscribe<PlayerRespawnEvent>(OnPlayerRespawn);
+        }
+
+        protected virtual void OnDisable()
+        {
+            EventBus.Unsubscribe<PlayerDiedEvent>(OnPlayerDied);
+            EventBus.Unsubscribe<PlayerRespawnEvent>(OnPlayerRespawn);
+        }
+
+        void OnPlayerDied(PlayerDiedEvent _)
+        {
+            PlayerDead = true;
+            SetPatrol(false);
+            if (!IsDead) anim?.SetTrigger(GameConstants.Anim.Win);
+        }
+
+        void OnPlayerRespawn(PlayerRespawnEvent _)
+        {
+            PlayerDead = false;
+            if (!IsDead) SetPatrol(true);
         }
 
         protected void SetPatrol(bool enabled)
         {
             if (patrol != null) patrol.enabled = enabled;
         }
+
+        // Animation event on Die: hide the corpse once the death clip finishes.
+        public void Deactivate() => gameObject.SetActive(false);
 
         protected virtual void OnTriggerEnter2D(Collider2D collision)
         {

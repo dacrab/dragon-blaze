@@ -11,6 +11,7 @@ namespace DragonBlaze.Tests
         sealed class GameManagerStub : IGameManager
         {
             public int Coins;
+            public int TotalCoins => Coins;
 
             public void AddCoins(int value) => Coins += value;
             public void ResetCoins() => Coins = 0;
@@ -19,7 +20,7 @@ namespace DragonBlaze.Tests
             public string GetLastSavedLevelName() => "Level1";
         }
 
-        GameObject collector;
+        GameObject collector = null!;
 
         [SetUp]
         public void Setup() => collector = new GameObject("Collector");

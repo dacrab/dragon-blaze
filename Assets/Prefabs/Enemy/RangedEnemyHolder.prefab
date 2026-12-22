@@ -10,7 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1206764516962295572}
   m_Layer: 11
-  m_Name: Firepoint
+  m_Name: FirePoint
   m_TagString: Untagged
   m_Icon: {fileID: 7174288486110832750, guid: 0000000000000000d000000000000000, type: 0}
   m_NavMeshLayer: 0
@@ -42,7 +42,7 @@ GameObject:
   - component: {fileID: 1206764517992126254}
   m_Layer: 11
   m_Name: RangedEnemyHolder
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -74,7 +74,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1206764518089357734}
   m_Layer: 11
-  m_Name: FireballsHolder
+  m_Name: Fireballs
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -286,12 +286,12 @@ MonoBehaviour:
   iFramesDuration: 0
   flashCount: 5
   hurtColor: {r: 1, g: 0, b: 0, a: 0.5}
-  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  normalColor: {r: 1, g: 0.41929266, b: 0.4009434, a: 1}
   disableOnDeath: []
-  deathSound: {fileID: 8300000, guid: dd6d9531e2f11434f9add7e7e09cd332, type: 3}
-  hurtSound: {fileID: 8300000, guid: 32ff513695816ae4fb9ecd5c1bc67120, type: 3}
-  hitParticles: {fileID: 0}
-  deathParticles: {fileID: 0}
+  deathSound: {fileID: 8300000, guid: 11cdfde54f370e843af359ba27b20e78, type: 3}
+  hurtSound: {fileID: 8300000, guid: 9975ea1a2716e19488f90b81fa7ff157, type: 3}
+  hitParticles: {fileID: 100008, guid: e3d819d8722fa1f47a3f68574b56dfb3, type: 3}
+  deathParticles: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
 --- !u!114 &6058310110669822405
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -304,7 +304,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 864d4debf4433b847acbd4aa9c89cb4c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  config: {fileID: 0}
+  config: {fileID: 11400000, guid: e574bd33c9774175949426748b81f661, type: 2}
   playerTransform: {fileID: 0}
   firepoint: {fileID: 1206764516962295572}
   fireballs:
@@ -382,8 +382,8 @@ GameObject:
   - component: {fileID: 8369378024843538303}
   - component: {fileID: 8369378024843538300}
   - component: {fileID: 8369378024843538301}
-  m_Layer: 0
-  m_Name: EnemyFireball (7)
+  m_Layer: 11
+  m_Name: EnemyFireball_08
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -573,11 +573,10 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1
 --- !u!1 &8369378024867131269
 GameObject:
   m_ObjectHideFlags: 0
@@ -592,8 +591,8 @@ GameObject:
   - component: {fileID: 8369378024867131273}
   - component: {fileID: 8369378024867131270}
   - component: {fileID: 8369378024867131271}
-  m_Layer: 0
-  m_Name: EnemyFireball (5)
+  m_Layer: 11
+  m_Name: EnemyFireball_06
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -783,11 +782,10 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1
 --- !u!1 &8369378025429768036
 GameObject:
   m_ObjectHideFlags: 0
@@ -802,8 +800,8 @@ GameObject:
   - component: {fileID: 8369378025429768040}
   - component: {fileID: 8369378025429768041}
   - component: {fileID: 8369378025429768038}
-  m_Layer: 0
-  m_Name: EnemyFireball
+  m_Layer: 11
+  m_Name: EnemyFireball_01
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -993,11 +991,10 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1
 --- !u!1 &8369378025543777598
 GameObject:
   m_ObjectHideFlags: 0
@@ -1012,8 +1009,8 @@ GameObject:
   - component: {fileID: 8369378025543777570}
   - component: {fileID: 8369378025543777571}
   - component: {fileID: 8369378025543777568}
-  m_Layer: 0
-  m_Name: EnemyFireball (1)
+  m_Layer: 11
+  m_Name: EnemyFireball_02
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1203,11 +1200,10 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1
 --- !u!1 &8369378025608711164
 GameObject:
   m_ObjectHideFlags: 0
@@ -1222,8 +1218,8 @@ GameObject:
   - component: {fileID: 8369378025608711136}
   - component: {fileID: 8369378025608711137}
   - component: {fileID: 8369378025608711166}
-  m_Layer: 0
-  m_Name: EnemyFireball (3)
+  m_Layer: 11
+  m_Name: EnemyFireball_04
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1413,11 +1409,10 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1
 --- !u!1 &8369378026106653645
 GameObject:
   m_ObjectHideFlags: 0
@@ -1432,8 +1427,8 @@ GameObject:
   - component: {fileID: 8369378026106653681}
   - component: {fileID: 8369378026106653646}
   - component: {fileID: 8369378026106653647}
-  m_Layer: 0
-  m_Name: EnemyFireball (9)
+  m_Layer: 11
+  m_Name: EnemyFireball_10
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1623,11 +1618,10 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1
 --- !u!1 &8369378026394066419
 GameObject:
   m_ObjectHideFlags: 0
@@ -1642,8 +1636,8 @@ GameObject:
   - component: {fileID: 8369378026394066423}
   - component: {fileID: 8369378026394066420}
   - component: {fileID: 8369378026394066421}
-  m_Layer: 0
-  m_Name: EnemyFireball (4)
+  m_Layer: 11
+  m_Name: EnemyFireball_05
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1833,11 +1827,10 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1
 --- !u!1 &8369378026566163119
 GameObject:
   m_ObjectHideFlags: 0
@@ -1852,8 +1845,8 @@ GameObject:
   - component: {fileID: 8369378026566163155}
   - component: {fileID: 8369378026566163152}
   - component: {fileID: 8369378026566163153}
-  m_Layer: 0
-  m_Name: EnemyFireball (8)
+  m_Layer: 11
+  m_Name: EnemyFireball_09
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2043,11 +2036,10 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1
 --- !u!1 &8369378026631553227
 GameObject:
   m_ObjectHideFlags: 0
@@ -2062,8 +2054,8 @@ GameObject:
   - component: {fileID: 8369378026631553231}
   - component: {fileID: 8369378026631553228}
   - component: {fileID: 8369378026631553229}
-  m_Layer: 0
-  m_Name: EnemyFireball (6)
+  m_Layer: 11
+  m_Name: EnemyFireball_07
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2253,11 +2245,10 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1
 --- !u!1 &8369378026694983271
 GameObject:
   m_ObjectHideFlags: 0
@@ -2272,8 +2263,8 @@ GameObject:
   - component: {fileID: 8369378026694983275}
   - component: {fileID: 8369378026694983272}
   - component: {fileID: 8369378026694983273}
-  m_Layer: 0
-  m_Name: EnemyFireball (2)
+  m_Layer: 11
+  m_Name: EnemyFireball_03
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2463,8 +2454,7 @@ MonoBehaviour:
   speed: 5
   damage: 1
   maxLifetime: 5
-  hitEffectPrefab: {fileID: 0}
-  hitSound: {fileID: 0}
-  targetTag: Enemy
-  checkInvisibility: 0
-  poolKey: 
+  hitEffectPrefab: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
+  hitSound: {fileID: 8300000, guid: 5f0f114f6e68a424d8da58bad60751c7, type: 3}
+  targetTag: Player
+  checkInvisibility: 1

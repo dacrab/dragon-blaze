@@ -97,7 +97,7 @@ namespace Core.Constants
 
         public static StateSettings DefaultStateSettings(GameState state) => state switch
         {
-            GameState.Gameplay or GameState.Loading =>
+            GameState.Gameplay =>
                 new StateSettings { state = state, timeScale = 1f, cursorVisible = false, cursorLocked = true },
             GameState.MainMenu =>
                 new StateSettings { state = state, timeScale = 1f, cursorVisible = true, cursorLocked = false },

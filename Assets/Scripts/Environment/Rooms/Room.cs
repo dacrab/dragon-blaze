@@ -1,5 +1,4 @@
 using UnityEngine;
-using Core.Constants;
 using Gameplay.Combat;
 
 namespace Environment.Rooms
@@ -17,11 +16,6 @@ namespace Environment.Rooms
             for (int i = 0; i < enemies.Length; i++)
                 initialPositions[i] = enemies[i] != null ? enemies[i].transform.position : Vector3.zero;
             ActivateRoom(startActive);
-        }
-
-        void OnTriggerEnter2D(Collider2D collision)
-        {
-            if (collision.CompareTag(GameConstants.Tags.Player)) ActivateRoom(true);
         }
 
         public void ActivateRoom(bool status)

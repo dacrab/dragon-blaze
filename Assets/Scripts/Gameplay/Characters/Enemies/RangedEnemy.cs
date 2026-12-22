@@ -25,17 +25,10 @@ namespace Gameplay.Characters.Enemies
 
         void Update()
         {
-            if (IsDead || !GameStateManager.IsCurrentlyPlaying) return;
+            if (IsDead || PlayerDead || !GameStateManager.IsCurrentlyPlaying) return;
             cooldownTimer += Time.deltaTime;
 
             if (!TryResolveTarget()) return;
-
-            if (!PlayerVisible)
-            {
-                playerInSight = false;
-                SetPatrol(true);
-                return;
-            }
 
             detectionTimer += Time.deltaTime;
             if (detectionTimer >= detectionInterval)

@@ -1,3 +1,4 @@
+using System.Threading;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Core.Constants;
@@ -11,10 +12,14 @@ namespace Core.State
         static GameStateManager? instance;
 
         bool dialogueOpen;
+        CancellationTokenSource? deathDelayCts;
 
         public GameState CurrentState { get; private set; } = GameState.MainMenu;
         public bool IsPlaying => CurrentState == GameState.Gameplay;
         public static bool IsCurrentlyPlaying => instance is { IsPlaying: true };
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetInstance() => instance = null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Bootstrap()
@@ -46,12 +51,44 @@ namespace Core.State
             EventBus.Unsubscribe<DialogueStateChangedEvent>(OnDialogue);
             EventBus.Unsubscribe<PlayerDiedEvent>(OnPlayerDied);
             EventBus.Unsubscribe<PlayerRespawnEvent>(OnPlayerRespawn);
+            CancelDeathDelay();
             ServiceLocator.Unregister<IGameStateManager>();
             instance = null;
         }
 
-        void OnPlayerDied(PlayerDiedEvent _) => ChangeState(GameState.GameOver);
-        void OnPlayerRespawn(PlayerRespawnEvent _) => ChangeState(GameState.Gameplay);
+        void OnPlayerDied(PlayerDiedEvent _) => StartDeathDelay();
+        void OnPlayerRespawn(PlayerRespawnEvent _)
+        {
+            CancelDeathDelay();
+            ChangeState(GameState.Gameplay);
+        }
+
+        void StartDeathDelay()
+        {
+            CancelDeathDelay();
+            deathDelayCts = new CancellationTokenSource();
+            _ = DelayGameOverAsync(deathDelayCts.Token);
+        }
+
+        async Awaitable DelayGameOverAsync(CancellationToken token)
+        {
+            // Unscaled so a pending death delay still completes if another system pauses time.
+            float end = Time.unscaledTime + GameConstants.DeathScreenDelay;
+            while (Time.unscaledTime < end)
+            {
+                if (token.IsCancellationRequested) return;
+                await Awaitable.NextFrameAsync();
+            }
+            if (!token.IsCancellationRequested) ChangeState(GameState.GameOver);
+        }
+
+        void CancelDeathDelay()
+        {
+            if (deathDelayCts == null) return;
+            deathDelayCts.Cancel();
+            deathDelayCts.Dispose();
+            deathDelayCts = null;
+        }
 
         void OnPaused(GamePausedEvent e)
         {
@@ -70,6 +107,7 @@ namespace Core.State
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (mode != LoadSceneMode.Single) return;
+            CancelDeathDelay();
             dialogueOpen = false;
             ChangeState(GetStateForScene(scene.name));
         }
@@ -79,6 +117,7 @@ namespace Core.State
             if (CurrentState == newState) return;
             CurrentState = newState;
             ApplyState();
+            EventBus.Raise(new GameStateChangedEvent(newState));
         }
 
         void ApplyState()

@@ -23,5 +23,6 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Credits.unity
     guid: 9c5d77c69eeac369c9da2c03bdd12929
-  m_configObjects: {}
+  m_configObjects:
+    com.unity.input.settings: {fileID: 11400000, guid: bc10da021f31c3c5dad0491e97e9db13, type: 2}
   m_UseUCBPForAssetBundles: 0

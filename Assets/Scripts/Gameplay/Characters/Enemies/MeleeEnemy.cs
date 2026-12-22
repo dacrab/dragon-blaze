@@ -1,6 +1,8 @@
 using UnityEngine;
 using Core.Constants;
+using Core.Managers;
 using Core.Physics;
+using Core.Services;
 using Core.State;
 using Gameplay.Combat;
 
@@ -25,12 +27,12 @@ namespace Gameplay.Characters.Enemies
 
         void Update()
         {
-            if (IsDead || !GameStateManager.IsCurrentlyPlaying) return;
+            if (IsDead || PlayerDead || !GameStateManager.IsCurrentlyPlaying) return;
             if (!TryResolveTarget()) return;
             if (playerHealth == null && playerTransform != null) playerTransform.TryGetComponent(out playerHealth);
             cooldownTimer += Time.deltaTime;
 
-            if (!PlayerVisible || !InPatrolBounds())
+            if (!InPatrolBounds())
             {
                 SetPatrol(true);
                 chasing = false;
@@ -44,7 +46,7 @@ namespace Gameplay.Characters.Enemies
 
         void FixedUpdate()
         {
-            if (!chasing || IsDead || !GameStateManager.IsCurrentlyPlaying || playerTransform == null) return;
+            if (!chasing || IsDead || PlayerDead || !GameStateManager.IsCurrentlyPlaying || playerTransform == null) return;
             float currentX = body != null ? body.position.x : transform.position.x;
             float dir = Mathf.Sign(playerTransform.position.x - currentX);
             float newX = currentX + dir * (config != null ? config.chaseSpeed : 0f) * Time.fixedDeltaTime;
@@ -59,7 +61,14 @@ namespace Gameplay.Characters.Enemies
         void Attack()
         {
             cooldownTimer = 0f;
+            ServiceLocator.Get<IAudioManager>()?.PlaySound(config?.attackSound);
             anim?.SetTrigger(GameConstants.Anim.MeleeAttack);
+        }
+
+        // Animation event on MeleeAttack: damage lands on the swing frame, not on trigger.
+        void DamagePlayer()
+        {
+            if (IsDead || !InAttackRange()) return;
             playerHealth?.TakeDamage(Damage);
         }
 

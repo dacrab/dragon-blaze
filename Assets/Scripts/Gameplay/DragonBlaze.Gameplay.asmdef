@@ -3,6 +3,8 @@
     "rootNamespace": "Gameplay",
     "references": [
         "DragonBlaze.Core",
+        "NaughtyAttributes.Core",
+        "Unity.Cinemachine",
         "Unity.InputSystem",
         "Unity.TextMeshPro"
     ],

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 using UnityEngine.Pool;
 using UnityEngine.SceneManagement;
 using Core.Constants;
@@ -9,21 +10,30 @@ namespace Core.Managers
     /// <summary>
     /// Persistent audio: music playback follows the active scene (menu track in the menu, level
     /// track otherwise) and one-shot SFX come from a pooled source. Volumes are initialized from
-    /// PlayerPrefs using the keys in GameConfig.
+    /// PlayerPrefs using the keys in GameConfig and applied to mixer groups when GameMixer is present.
     /// </summary>
     public sealed class AudioManager : MonoBehaviour, IAudioManager
     {
+        const string MusicVolumeParameter = "MusicVolume";
+        const string SoundVolumeParameter = "SFXVolume";
+
         static AudioManager? instance;
 
         AudioSource? musicSource;
         ObjectPool<AudioSource>? soundSources;
         AudioClip? currentMusic;
+        AudioMixer? mixer;
+        AudioMixerGroup? musicGroup;
+        AudioMixerGroup? soundGroup;
 
         float musicVolume;
         float soundVolume;
 
         public float MusicVolume => musicVolume;
         public float SoundVolume => soundVolume;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetInstance() => instance = null;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Bootstrap()
@@ -39,9 +49,14 @@ namespace Core.Managers
             DontDestroyOnLoad(gameObject);
             ServiceLocator.Register<IAudioManager>(this);
 
+            mixer = Resources.Load<AudioMixer>("GameMixer");
+            musicGroup = FindGroup(mixer, "Master/Music");
+            soundGroup = FindGroup(mixer, "Master/SFX");
+
             musicSource = gameObject.AddComponent<AudioSource>();
             musicSource.playOnAwake = false;
             musicSource.loop = true;
+            musicSource.outputAudioMixerGroup = musicGroup;
 
             var poolRoot = new GameObject("SoundSources");
             poolRoot.transform.SetParent(transform);
@@ -51,6 +66,7 @@ namespace Core.Managers
                     var source = new GameObject("OneShotSource").AddComponent<AudioSource>();
                     source.transform.SetParent(poolRoot.transform);
                     source.playOnAwake = false;
+                    source.outputAudioMixerGroup = soundGroup;
                     return source;
                 },
                 actionOnGet: source => source.gameObject.SetActive(true),
@@ -60,9 +76,28 @@ namespace Core.Managers
             var config = GameConfig.Default;
             musicVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(config.musicVolumeKey, config.defaultMusicVolume));
             soundVolume = Mathf.Clamp01(PlayerPrefs.GetFloat(config.soundVolumeKey, config.defaultSoundVolume));
+            ApplyMixerVolumes();
             SceneManager.sceneLoaded += OnSceneLoaded;
-            PlaySceneMusic(SceneManager.GetActiveScene().name);
         }
+
+        static AudioMixerGroup? FindGroup(AudioMixer? audioMixer, string path)
+        {
+            if (audioMixer == null) return null;
+            var groups = audioMixer.FindMatchingGroups(path);
+            return groups.Length > 0 ? groups[0] : null;
+        }
+
+        void ApplyMixerVolumes()
+        {
+            if (mixer == null) return;
+            mixer.SetFloat(MusicVolumeParameter, ToDecibels(musicVolume));
+            mixer.SetFloat(SoundVolumeParameter, ToDecibels(soundVolume));
+        }
+
+        internal static float ToDecibels(float linear) =>
+            linear <= 0.0001f ? -80f : Mathf.Log10(linear) * 20f;
+
+        void Start() => PlaySceneMusic(SceneManager.GetActiveScene().name);
 
         void OnDestroy()
         {
@@ -79,6 +114,8 @@ namespace Core.Managers
 
         void PlaySceneMusic(string sceneName)
         {
+            // Scenes without an AudioListener (e.g. the empty scene PlayMode tests start in) cannot play audio.
+            if (Object.FindFirstObjectByType<AudioListener>() == null) return;
             var config = GameConfig.Default;
             var clip = config.MusicForScene(sceneName)
                        ?? (config.IsMenuScene(sceneName) ? config.menuMusic : config.levelMusic);
@@ -91,20 +128,23 @@ namespace Core.Managers
             currentMusic = clip;
             if (clip == null) { musicSource.Stop(); return; }
             musicSource.clip = clip;
-            musicSource.volume = musicVolume;
+            // The mixer group owns volume when present; the source only needs a fallback level.
+            musicSource.volume = musicGroup != null ? 1f : musicVolume;
             musicSource.Play();
         }
 
         public void SetMusicVolume(float volume)
         {
             musicVolume = Mathf.Clamp01(volume);
-            if (musicSource != null) musicSource.volume = musicVolume;
+            if (musicSource != null) musicSource.volume = musicGroup != null ? 1f : musicVolume;
+            mixer?.SetFloat(MusicVolumeParameter, ToDecibels(musicVolume));
             SaveVolumes();
         }
 
         public void SetSoundVolume(float volume)
         {
             soundVolume = Mathf.Clamp01(volume);
+            mixer?.SetFloat(SoundVolumeParameter, ToDecibels(soundVolume));
             SaveVolumes();
         }
 
@@ -115,8 +155,9 @@ namespace Core.Managers
 
             // Play rather than PlayOneShot: one clip per pooled source, so a reused source can
             // never have a second clip layered on top of one that is still ringing.
+            source.outputAudioMixerGroup = soundGroup;
             source.clip = clip;
-            source.volume = soundVolume;
+            source.volume = soundGroup != null ? 1f : soundVolume;
             source.Play();
             _ = ReleaseWhenDoneAsync(source);
         }

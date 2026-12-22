@@ -29,7 +29,7 @@ MonoBehaviour:
   wallCheckLength: 0.8
   groundLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 256
   groundCheckExtraHeight: 0.1
   attackCooldown: 0.5
   baseDamage: 10

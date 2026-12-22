@@ -36,6 +36,12 @@ namespace Core.Pooling
                 createFunc: () =>
                 {
                     var obj = UnityEngine.Object.Instantiate(prefab, Root);
+                    // Defensive for arbitrary prefabs; pooled copies must only be recycled by VfxRecycler.
+                    foreach (var ps in obj.GetComponentsInChildren<ParticleSystem>(true))
+                    {
+                        var main = ps.main;
+                        main.stopAction = ParticleSystemStopAction.None;
+                    }
                     var recycler = obj.GetComponent<VfxRecycler>();
                     if (recycler == null) recycler = obj.AddComponent<VfxRecycler>();
                     recycler.Init(prefab);
@@ -78,11 +84,18 @@ namespace Core.Pooling
             duration = particles != null
                 ? Mathf.Max(particles.main.duration, particles.main.startLifetime.constantMax)
                 : 1f;
+            // AddComponent ran OnEnable before Init could assign prefab/particles.
+            if (isActiveAndEnabled) BeginCycle();
         }
 
         void OnEnable()
         {
-            if (particles != null) particles.Play();
+            if (prefab != null) BeginCycle();
+        }
+
+        void BeginCycle()
+        {
+            if (particles != null) particles.Play(false);
             DisposeCts();
             recycleCts = new CancellationTokenSource();
             _ = ReleaseWhenDeadAsync(recycleCts.Token);

@@ -3,7 +3,9 @@
     "rootNamespace": "DragonBlaze.Tests",
     "references": [
         "DragonBlaze.Core",
-        "DragonBlaze.Gameplay"
+        "DragonBlaze.Gameplay",
+        "Unity.Cinemachine",
+        "Unity.2D.Tilemap.Extras"
     ],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],

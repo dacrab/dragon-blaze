@@ -70,7 +70,7 @@ namespace DragonBlaze.Tests
         public void IsMenuScene_HandlesMissingArray()
         {
             var config = ScriptableObject.CreateInstance<GameConfig>();
-            config.menuScenes = null;
+            config.menuScenes = null!;
             Assert.IsFalse(config.IsMenuScene("MainMenu"));
         }
 

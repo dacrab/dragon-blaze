@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2626545515792718619}
   - component: {fileID: 2626545515792718618}
-  m_Layer: 10
-  m_Name: Left Arm
+  m_Layer: 0
+  m_Name: LeftArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81,7 +81,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 3
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7683173845117123411, guid: 07f551b9e148979a989bb446aad251e5, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b6bed75782a38805eac3750522eb9551, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -89,7 +89,7 @@ SpriteRenderer:
   m_Size: {x: 1.7, y: 1.09}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!1 &2626545516111579290
 GameObject:
@@ -101,8 +101,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2626545516111579285}
   - component: {fileID: 2626545516111579284}
-  m_Layer: 10
-  m_Name: Head and Body
+  m_Layer: 0
+  m_Name: HeadAndBody
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -172,7 +172,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2162949560432899060, guid: 07f551b9e148979a989bb446aad251e5, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 6aaf60883e71f6d5483f54f254be11ac, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -180,7 +180,7 @@ SpriteRenderer:
   m_Size: {x: 2.49, y: 3.61}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!1 &2626545516817818129
 GameObject:
@@ -194,7 +194,7 @@ GameObject:
   - component: {fileID: 2626545516817818128}
   m_Layer: 0
   m_Name: Wraith
-  m_TagString: Untagged
+  m_TagString: NPC
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -208,7 +208,7 @@ Transform:
   m_GameObject: {fileID: 2626545516817818129}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -60.69, y: -2.2, z: -0.051021215}
+  m_LocalPosition: {x: -60.69, y: -2.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -243,7 +243,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2626545517620275929}
   - component: {fileID: 2626545517620275928}
-  m_Layer: 10
+  m_Layer: 0
   m_Name: Body
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -259,7 +259,7 @@ Transform:
   m_GameObject: {fileID: 2626545517620275934}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
-  m_LocalPosition: {x: 45.00976, y: -0.12779105, z: -0.018357214}
+  m_LocalPosition: {x: 45.00976, y: -0.12779105, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
@@ -300,8 +300,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2626545517649813312}
   - component: {fileID: 2626545517649813315}
-  m_Layer: 10
-  m_Name: Right Arm
+  m_Layer: 0
+  m_Name: RightArm
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -371,7 +371,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 1
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -983355286876494420, guid: 07f551b9e148979a989bb446aad251e5, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 15925ef8ffb1dae9886f6f77abef68fa, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -379,7 +379,7 @@ SpriteRenderer:
   m_Size: {x: 1.64, y: 1.09}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!1 &7690568642037864049
 GameObject:
@@ -392,8 +392,9 @@ GameObject:
   - component: {fileID: 7690568642037864048}
   - component: {fileID: 7690568642037864050}
   - component: {fileID: 7690568642037864051}
+  - component: {fileID: 6648430309713618767}
   m_Layer: 0
-  m_Name: keyboard_e
+  m_Name: InteractPrompt
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -408,7 +409,7 @@ Transform:
   m_GameObject: {fileID: 7690568642037864049}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.94, y: 1, z: 0.051021215}
+  m_LocalPosition: {x: 2.94, y: 1, z: 0}
   m_LocalScale: {x: 1.5, y: 1.5, z: 1.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
@@ -471,7 +472,7 @@ SpriteRenderer:
   m_Size: {x: 0.64, y: 0.64}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!95 &7690568642037864051
 Animator:
@@ -495,3 +496,17 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &6648430309713618767
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7690568642037864049}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6ba53549f04593b7cb57d6d0a349e34f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: DragonBlaze.Core::Core.Input.InputPromptSprite
+  keyboardSprite: {fileID: 21300000, guid: b88dbf0232728f57f96ee3cd18f73870, type: 3}
+  gamepadSprite: {fileID: 21300000, guid: b11a81485889288d09d28473cf128df1, type: 3}

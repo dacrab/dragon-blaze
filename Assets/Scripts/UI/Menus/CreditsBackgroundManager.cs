@@ -29,7 +29,9 @@ namespace UI.Menus
         void OnEnable()
         {
             inputReader = InputReader.Instance;
-            if (inputReader != null) inputReader.InteractEvent += LoadMainMenu;
+            if (inputReader == null) return;
+            inputReader.InteractEvent += LoadMainMenu;
+            inputReader.EnableUIInput();
         }
 
         void OnDisable()

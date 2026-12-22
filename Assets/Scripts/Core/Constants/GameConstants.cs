@@ -6,6 +6,9 @@ namespace Core.Constants
     /// <summary>Single home for the magic strings (tags, layers, animator parameters) shared by scenes, prefabs, and code.</summary>
     public static class GameConstants
     {
+        // Keep the death animation visible for roughly the player's 0.93s Die clip before the game-over overlay freezes time.
+        public const float DeathScreenDelay = 0.9f;
+
         public static class Tags
         {
             public const string Player = "Player";
@@ -27,6 +30,7 @@ namespace Core.Constants
             public const string Activated = "activated";
             public const string Activate = "activate";
             public const string Explode = "explode";
+            public const string Win = "win";
         }
 
         public static class Layers

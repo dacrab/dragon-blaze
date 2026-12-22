@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Lumina
   m_EditorClassIdentifier: 
   speakerName: 'Lucida, the Guiding Lumina  '
+  dialogueSound: {fileID: 8300000, guid: e221fa1e83bbba5b3a9896ae39d7de6a, type: 3}
   paragraphs:
   - Welcome, Pyroth. I am Lucida, bearer of light. The Ember Gem awaits within the
     Cavern of Whispers. Its glow will guide you through the labyrinth. Trust in its

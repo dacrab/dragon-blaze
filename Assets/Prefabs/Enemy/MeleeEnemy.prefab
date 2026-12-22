@@ -181,10 +181,10 @@ MonoBehaviour:
   hurtColor: {r: 1, g: 0, b: 0, a: 0.5}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   disableOnDeath: []
-  deathSound: {fileID: 8300000, guid: dd6d9531e2f11434f9add7e7e09cd332, type: 3}
-  hurtSound: {fileID: 8300000, guid: 32ff513695816ae4fb9ecd5c1bc67120, type: 3}
-  hitParticles: {fileID: 0}
-  deathParticles: {fileID: 0}
+  deathSound: {fileID: 8300000, guid: 11cdfde54f370e843af359ba27b20e78, type: 3}
+  hurtSound: {fileID: 8300000, guid: 9975ea1a2716e19488f90b81fa7ff157, type: 3}
+  hitParticles: {fileID: 100008, guid: e3d819d8722fa1f47a3f68574b56dfb3, type: 3}
+  deathParticles: {fileID: 100004, guid: 1c20c7996d683754db1f0f62a361952c, type: 3}
 --- !u!114 &9030981399802531913
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -197,5 +197,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5f864e62728a7e45b5ed70feaaa80bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  config: {fileID: 0}
+  config: {fileID: 11400000, guid: ac17be4b72ba4645ae8c6ac32b309584, type: 2}
   playerTransform: {fileID: 0}

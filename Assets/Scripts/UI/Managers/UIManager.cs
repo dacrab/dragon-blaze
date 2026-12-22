@@ -2,13 +2,11 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
-using System.Collections.Generic;
-using Core.Events;
 using Core.Constants;
+using Core.Events;
 using Core.Input;
 using Core.Managers;
 using Core.Services;
-using Core.State;
 
 namespace UI.Managers
 {
@@ -30,14 +28,14 @@ namespace UI.Managers
         [SerializeField] Transform indicatorPanel;
 
         InputReader? inputReader;
-        Transform? indicatorPanelHost;
-        readonly Dictionary<string, GameObject> indicators = new();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => instance = null;
 
         void Awake()
         {
             if (instance != null) { Destroy(gameObject); return; }
             instance = this;
-            DontDestroyOnLoad(gameObject);
             // LoadingManager resolves the UI through the locator; without this the loading screen never shows.
             ServiceLocator.Register<UIManager>(this);
         }
@@ -50,11 +48,11 @@ namespace UI.Managers
 
         void OnEnable()
         {
-            EventBus.Subscribe<ScoreChangedEvent>(UpdateCoinDisplay);
-            EventBus.Subscribe<PlayerDiedEvent>(GameOver);
-            EventBus.Subscribe<PowerUpActivatedEvent>(ActivateIndicator);
             inputReader = InputReader.Instance;
             if (inputReader != null) inputReader.PauseEvent += TogglePause;
+            EventBus.Subscribe<GameStateChangedEvent>(OnGameStateChanged);
+            EventBus.Subscribe<ScoreChangedEvent>(UpdateCoinDisplay);
+            EventBus.Subscribe<PowerUpActivatedEvent>(ActivateIndicator);
             SceneManager.sceneLoaded += OnSceneLoaded;
             // The scene is already loaded when a persistent UI first enables.
             if (gameObject.scene.isLoaded) OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
@@ -62,11 +60,26 @@ namespace UI.Managers
 
         void OnDisable()
         {
-            EventBus.Unsubscribe<ScoreChangedEvent>(UpdateCoinDisplay);
-            EventBus.Unsubscribe<PlayerDiedEvent>(GameOver);
-            EventBus.Unsubscribe<PowerUpActivatedEvent>(ActivateIndicator);
             if (inputReader != null) inputReader.PauseEvent -= TogglePause;
+            EventBus.Unsubscribe<GameStateChangedEvent>(OnGameStateChanged);
+            EventBus.Unsubscribe<ScoreChangedEvent>(UpdateCoinDisplay);
+            EventBus.Unsubscribe<PowerUpActivatedEvent>(ActivateIndicator);
             SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+
+        void OnGameStateChanged(GameStateChangedEvent e)
+        {
+            if (e.State == GameState.GameOver)
+            {
+                // Game over owns the screen: leaving pause open stacks two overlays and keeps timeScale at 0.
+                DismissPause();
+                if (gameOverScreen != null) gameOverScreen.SetActive(true);
+                ServiceLocator.Get<IAudioManager>()?.PlaySound(gameOverSound);
+            }
+            else if (gameOverScreen != null && gameOverScreen.activeSelf)
+            {
+                gameOverScreen.SetActive(false);
+            }
         }
 
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -76,7 +89,7 @@ namespace UI.Managers
             ShowLoadingScreen(false);
             // Scene change owns the screen: a stale overlay from the previous scene must not survive it.
             DismissPause();
-            if (gameOverScreen != null) gameOverScreen.SetActive(false);
+            HideGameOver();
             bool menu = GameConfig.Default.IsMenuScene(scene.name);
             if (inputReader != null)
             {
@@ -87,6 +100,7 @@ namespace UI.Managers
             // The main menu is the only place "Continue" belongs.
             if (continueButton != null)
                 continueButton.gameObject.SetActive(menu && (ServiceLocator.Get<IGameManager>()?.SaveDataExists() ?? false));
+            RefreshCoinDisplay();
         }
     }
 }

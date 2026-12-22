@@ -1,7 +1,15 @@
 using UnityEngine;
+using Core.Constants;
 
 namespace Core.Events
 {
+    public readonly struct GameStateChangedEvent
+    {
+        public readonly GameState State;
+
+        public GameStateChangedEvent(GameState state) => State = state;
+    }
+
     public readonly struct ScoreChangedEvent
     {
         public readonly int Score;

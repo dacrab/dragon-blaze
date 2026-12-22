@@ -21,7 +21,8 @@ namespace Environment.Traps
         Animator anim;
         SpriteRenderer sprite;
         bool active, activating;
-        CancellationTokenSource cycleCts;
+        CancellationTokenSource? cycleCts;
+        int cycleVersion;
 
         void Awake()
         {
@@ -36,23 +37,25 @@ namespace Environment.Traps
         void OnTriggerEnter2D(Collider2D collision)
         {
             // Runs a single warn-then-fire cycle per entry; the player must exit and re-enter to start another.
-            if (!collision.CompareTag(GameConstants.Tags.Player) || collision.IsInvisiblePlayer()) return;
+            if (!collision.CompareTag(GameConstants.Tags.Player)) return;
             if (active || activating) return;
             CancelCycle();
+            int version = cycleVersion;
             cycleCts = new CancellationTokenSource();
             activating = true;
-            _ = ActivateAsync(cycleCts.Token);
+            _ = ActivateAsync(cycleCts.Token, version);
         }
 
         void OnTriggerStay2D(Collider2D collision)
         {
-            if (!active || !collision.CompareTag(GameConstants.Tags.Player) || collision.IsInvisiblePlayer()) return;
+            if (!active || !collision.CompareTag(GameConstants.Tags.Player)) return;
             if (collision.TryGetComponent<Health>(out var health))
                 health.TakeDamagePerSecond(damage * Time.deltaTime);
         }
 
         void CancelCycle()
         {
+            cycleVersion++;
             cycleCts?.Cancel();
             cycleCts?.Dispose();
             cycleCts = null;
@@ -66,12 +69,13 @@ namespace Environment.Traps
             if (anim != null) anim.SetBool(GameConstants.Anim.Activated, false);
         }
 
-        async Awaitable ActivateAsync(CancellationToken ct)
+        async Awaitable ActivateAsync(CancellationToken ct, int version)
         {
             try
             {
                 sprite.color = warningColor;
                 await Awaitable.WaitForSecondsAsync(activationDelay, ct);
+                if (ct.IsCancellationRequested) return;
                 ServiceLocator.Get<IAudioManager>()?.PlaySound(firetrapSound);
                 sprite.color = activeColor;
                 active = true;
@@ -80,11 +84,12 @@ namespace Environment.Traps
             }
             catch (OperationCanceledException)
             {
-                // Cancelled by disable/destroy: ResetCycleState in finally is idempotent.
+                // Cancelled by disable/destroy; reset only if this cycle is still the current one.
             }
             finally
             {
-                ResetCycleState();
+                // A cancelled cycle can resume after a rapid re-enable started a new one.
+                if (version == cycleVersion) ResetCycleState();
             }
         }
     }

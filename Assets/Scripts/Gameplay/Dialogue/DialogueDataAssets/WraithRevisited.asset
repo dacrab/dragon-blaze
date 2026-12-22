@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: WraithRevisited
   m_EditorClassIdentifier: 
   speakerName: 'Spectra, the Wise Wraith  '
+  dialogueSound: {fileID: 8300000, guid: 2053a4f38ab30d7d0a690517c7c7c9cb, type: 3}
   paragraphs:
   - The Ember Gem chose you, Pyroth. Its spectral glow mirrors your destiny. But
     remember, light attracts shadows. As you wield this power, tread carefully, for

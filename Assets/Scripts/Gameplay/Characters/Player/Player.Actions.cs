@@ -12,16 +12,26 @@ namespace Gameplay.Characters.Player
 {
     public sealed partial class Player
     {
-        void OnMove(float x) => horizontalInput = interacting ? 0 : x;
+        Health? health;
+
+        bool CanAct()
+        {
+            if (interacting || !GameStateManager.IsCurrentlyPlaying) return false;
+            if (health == null) health = GetComponent<Health>();
+            return health == null || health.IsAlive;
+        }
+
+        void OnMove(float x) => horizontalInput = CanAct() ? x : 0;
         void OnDialogueChanged(DialogueStateChangedEvent e) => interacting = e.Open;
 
         void OnJump()
         {
-            if (interacting) return;
+            if (!CanAct()) return;
             if (wallSliding) { WallJump(); return; }
             bool canCoyote = coyoteTimer > 0;
             if (!IsGrounded && !canCoyote && jumpCount <= 0) return;
             rb.linearVelocity = new(rb.linearVelocity.x, JumpPower);
+            ServiceLocator.Get<IAudioManager>()?.PlaySound(jumpSound);
             SpawnVfx(jumpVfx);
             if (!IsGrounded && !canCoyote) jumpCount--;
             if (canCoyote) coyoteTimer = 0;
@@ -29,17 +39,19 @@ namespace Gameplay.Characters.Player
 
         void OnJumpCanceled()
         {
+            if (!CanAct()) return;
             if (rb.linearVelocity.y > 0)
                 rb.linearVelocity = new(rb.linearVelocity.x, rb.linearVelocity.y * config.jumpCancelMultiplier);
         }
 
         void OnDash()
         {
-            if (interacting || dashing || Mathf.Abs(horizontalInput) < config.movementThreshold) return;
+            if (!CanAct() || dashing || Mathf.Abs(horizontalInput) < config.movementThreshold) return;
             dashing = true;
             dashRestoreGravity = rb.gravityScale;
             rb.gravityScale = 0;
             rb.linearVelocity = new(transform.localScale.x * config.dashSpeed, 0);
+            ServiceLocator.Get<IAudioManager>()?.PlaySound(dashSound);
             SpawnVfx(dashVfx);
             ReplaceCts(ref dashCts);
             _ = EndDashAsync(dashCts!.Token);
@@ -75,9 +87,9 @@ namespace Gameplay.Characters.Player
 
         void OnAttack()
         {
+            if (!CanAct()) return;
             if (attackTimer < config.attackCooldown) return;
             if (Mathf.Abs(rb.linearVelocity.x) > config.velocityThreshold || !IsGrounded) return;
-            if (!GameStateManager.IsCurrentlyPlaying) return;
             ServiceLocator.Get<IAudioManager>()?.PlaySound(fireballSound);
             anim.SetTrigger(GameConstants.Anim.Attack);
             attackTimer = 0;
@@ -94,6 +106,7 @@ namespace Gameplay.Characters.Player
             float dir = -transform.localScale.x;
             rb.linearVelocity = new(dir * config.wallJumpForce, JumpPower);
             Flip();
+            ServiceLocator.Get<IAudioManager>()?.PlaySound(jumpSound);
             SpawnVfx(jumpVfx);
         }
     }

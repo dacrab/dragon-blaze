@@ -51,3 +51,8 @@ crashlytics-build.properties
 
 # Unity CLI test artifacts
 /test-results.xml
+
+# Local-only tool config and raw source downloads
+/opencode.json
+/*.ogg
+*.psb.meta

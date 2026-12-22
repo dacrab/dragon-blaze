@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Emberon
   m_EditorClassIdentifier: 
   speakerName: 'Blazeheart, the Fiery Emberon  '
+  dialogueSound: {fileID: 8300000, guid: e0e8de093f9594cbbbc0c8fe3fc01413, type: 3}
   paragraphs:
   - "Pyroth, heed my words. Your fireball blazes with ancestral strength, but true
     power lies not in fury alone. The Trials of Fire await\u2014challenges that temper

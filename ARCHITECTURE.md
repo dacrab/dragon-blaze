@@ -42,18 +42,18 @@ Rules:
 `GameManager`, `GameStateManager`, `AudioManager`, and `LoadingManager` register an interface into
 `ServiceLocator` and are **self-bootstrapped** via
 `[RuntimeInitializeOnLoadMethod(BeforeSceneLoad)]` so services exist regardless of scene
-wiring. A scene instance (with serialized refs) beats the bootstrap via a duplicate guard.
-`DialogueController` and `UIManager` are scene-owned by the Canvas prefab and register into the
-locator in `Awake`.
+wiring. Any redundant scene-placed manager is destroyed by the duplicate guard; their static
+instance guards reset at `SubsystemRegistration` so domain reload can be disabled safely.
+`DialogueController` and `UIManager` are scene-owned and register into the locator in `Awake`.
 
 | Manager | Interface | Responsibility |
 |---|---|---|
 | `GameManager` (`Core.Managers`) | `IGameManager` | Coins, save/load, level-complete handler. |
 | `GameStateManager` (`Core.State`) | `IGameStateManager` | State machine driven by `GameConfig.StateSettings`; scene → state by name. |
-| `AudioManager` (`Core.Managers`) | `IAudioManager` | Scene-driven music + pooled one-shot SFX; `VolumeSlider` writes music/sound volume through this service and `PlayerPrefs`. |
+| `AudioManager` (`Core.Managers`) | `IAudioManager` | Scene-driven music + pooled one-shot SFX routed through `Resources/GameMixer.mixer` (`Master/Music`, `Master/SFX`); `VolumeSlider` writes linear music/sound volume through this service and `PlayerPrefs`, mapped to mixer decibels. |
 | `LoadingManager` (`UI.Menus`) | `ISceneLoader` | `LoadScene(name)` / `LoadNextLevel()` with loading-screen progress. |
-| `DialogueController` (`Gameplay.Dialogue`) | `IDialogueController` | Scene-owned typed dialogue queue + typewriter. |
-| `UIManager` (`UI.Managers`) | — | Scene-owned UI screens + power-up indicators. |
+| `DialogueController` (`Gameplay.Dialogue`) | `IDialogueController` | Scene-owned typed dialogue queue + unscaled typewriter, skip/close cleanup. |
+| `UIManager` (`UI.Managers`) | — | Scene-owned UI manager split across partial files for screens/navigation, HUD, and indicators. |
 
 ## Scene navigation
 `GameConfig.levelOrder` lists scene **names** in play order
@@ -62,10 +62,16 @@ locator in `Awake`.
 To add content: add the scene to `levelOrder` + Build Settings; `TryGetNextLevel` drives
 "next level" automatically. Index 0 = main menu, index 1 = first level.
 
+## Gameplay and input contracts
+- `InputReader` keeps the serialized `InputActions` asset as source of truth and caches typed action references resolved from it; it re-resolves/re-binds safely if the asset is rebuilt and preserves binding overrides.
+- `GameStateManager.IsCurrentlyPlaying` gates player movement/jump/dash/attack, NPC interaction (also allowed in Dialogue for advancing), and level exits, so paused/dialogue/game-over input cannot leak actions.
+- `Health` owns its bookkeeping and serialized façade; i-frame flashes skip zero duration/count and use generation ownership so canceled loops cannot clear a newer hit or respawn.
+- `VfxPool` relies on pooled prefabs using `ParticleSystemStopAction.None` and its `VfxRecycler`; legacy auto-destruct components are removed from VFX prefabs.
+
 ## Config → data flow
 - `GameConfig.Default` (Resources asset) for global tuning.
 - `PlayerConfigSO`, `EnemyConfigSO` for character/enemy stats.
-- `PowerUpSO` subclasses (`SpeedPowerUp`, `JumpPowerUp`, `InvisibilityPowerUp`) describe timed player effects.
+- `PowerUpSO` subclasses (`SpeedPowerUp`, `JumpPowerUp`) describe timed player effects.
 - `CollectibleEffect` subclasses in `Assets/Resources/Collectibles` describe what a pickup does;
   `Collectible` prefabs reference an effect asset instead of switching on a hardcoded type.
 
@@ -78,6 +84,21 @@ To add content: add the scene to `levelOrder` + Build Settings; `TryGetNextLevel
 - **Enemy**: author a prefab and an `EnemyConfigSO` asset; patrol/chase read the config.
 - **Room encounter**: list enemy objects on `Room.enemies` and set `startActive`.
 - **UI action**: wire a button to the existing public `UIManager` methods; `UiButtonSound` adds one click sound through `IAudioManager`, configured by `GameConfig.uiClickSound`.
+
+## Add-ons and editor assets
+- **2D Tilemap Extras**: `RuleTile_<Biome>.asset` under `Assets/Tiles/HD/<Biome>/` maps the 16
+  cardinal-neighbour masks to the existing HD tile sprites for authoring new terrain. Existing
+  scenes keep their painted `Tile` assets unchanged.
+- **Sprite Atlas V2**: `Assets/Art/Atlases/*.spriteatlasv2` pack UI, collectibles, and each biome's
+  tiles. Packing is enabled via `EditorSettings.spritePackerMode = SpriteAtlasV2`; references stay
+  by sprite GUID and the atlases are included in builds.
+- **Cinemachine 3**: `CinemachineCamera.prefab` uses modern `CinemachineCamera` +
+  `CinemachinePositionComposer` (no deprecated CM2 components), carries `CinemachineImpulseListener`
+  (channel 1, 2D); levels override tracking target/ortho-size/confiner. `Player.prefab` carries
+  `CinemachineImpulseSource`, fired by `Health` on player damage/death.
+- **PrimeTween**: unscaled UI polish (power-up indicator spawn/fade) in `UIManager.Hud.cs`.
+- **NaughtyAttributes**: `[MinValue]` inspector validation on `PlayerConfigSO` tuning fields; field
+  names and serialization are unchanged.
 
 ## Conventions
 - **Serialization**: never rename/remove `[SerializeField]` fields or public members that
@@ -93,8 +114,8 @@ To add content: add the scene to `levelOrder` + Build Settings; `TryGetNextLevel
   reference equality check (`ServiceLocator.Get<T>() == this`).
 
 ## Gameplay systems notes
-- Damage: single hits go through `CombatExtensions.DamagePlayer` (invisible players are immune); damage-over-time uses `Health.TakeDamagePerSecond`, which bypasses i-frame arming (FireTrap).
-- Player power-ups apply timed stat modifiers (`IPlayer.AddModifier`) or cancellable timed invisibility (`IPlayer.SetInvisibilityFor`); both revert on respawn/scene change.
+- Damage: single hits go through `CombatExtensions.DamagePlayer`; damage-over-time uses `Health.TakeDamagePerSecond`, which bypasses i-frame arming (FireTrap).
+- Player power-ups apply timed stat modifiers (`IPlayer.AddModifier`); modifiers revert on respawn/scene change.
 - Room activation is data-driven: `Room.startActive` flags initially live rooms; all other rooms spawn enemies on player entry.
 - Contact hazards pick a class by intent: `ContactDamage` hits once on entry, `FireTrap` applies damage-per-second on `OnTriggerStay2D`. Never apply a raw damage value per physics step — that scales with framerate.
 - Enemy facing has one owner: `SpriteFacing` writes `localScale` for both patrol and chase, so they cannot fight over it.

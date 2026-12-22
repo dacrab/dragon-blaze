@@ -7,6 +7,7 @@ using Core.Events;
 using Core.Managers;
 using Core.Pooling;
 using Core.Services;
+using Unity.Cinemachine;
 
 namespace Gameplay.Combat
 {
@@ -36,15 +37,19 @@ namespace Gameplay.Combat
         public bool IsAlive => !dead;
 
         float currentHealth;
-        Animator anim;
+        bool dead;
+        Animator? anim;
         SpriteRenderer sprite;
-        bool dead, invulnerable, isPlayer;
+        bool HasAnimator => anim != null && anim.runtimeAnimatorController != null;
+        bool invulnerable, isPlayer;
+        CinemachineImpulseSource? impulseSource;
         int opponentLayerMask;
         Collider2D[] ownColliders;
         ContactFilter2D contactFilter;
         readonly List<Collider2D> ignoredColliders = new();
         readonly List<Collider2D> overlapResults = new();
         CancellationTokenSource? iframesCts;
+        int iframesGeneration;
 
         void Awake()
         {
@@ -52,6 +57,7 @@ namespace Gameplay.Combat
             sprite = GetComponent<SpriteRenderer>();
             currentHealth = maxHealth;
             isPlayer = CompareTag(GameConstants.Tags.Player);
+            if (isPlayer) impulseSource = GetComponentInParent<CinemachineImpulseSource>();
             opponentLayerMask = 1 << LayerMask.NameToLayer(isPlayer ? GameConstants.Layers.Enemy : GameConstants.Layers.Player);
             contactFilter.SetLayerMask(opponentLayerMask);
             contactFilter.useLayerMask = true;
@@ -73,9 +79,18 @@ namespace Gameplay.Combat
 
         void CancelIFrames()
         {
+            iframesGeneration++;
             iframesCts?.Cancel();
             iframesCts?.Dispose();
             iframesCts = null;
+            RestoreIFrameState();
+        }
+
+        void RestoreIFrameState()
+        {
+            invulnerable = false;
+            IgnoreOverlappingColliders(false);
+            if (sprite != null) sprite.color = normalColor;
         }
 
         void OnRespawn(PlayerRespawnEvent _) => ResetState();
@@ -85,10 +100,7 @@ namespace Gameplay.Combat
         {
             currentHealth = maxHealth;
             dead = false;
-            invulnerable = false;
-            IgnoreOverlappingColliders(false);
             CancelIFrames();
-            sprite.color = normalColor;
             SetComponentsEnabled(true);
             foreach (var col in ownColliders)
                 if (col != null) col.enabled = true;
@@ -103,12 +115,16 @@ namespace Gameplay.Combat
             if (invulnerable || dead || damage <= 0f) return;
             if (ReduceHealth(damage)) return;
 
-            anim.SetTrigger(GameConstants.Anim.Hurt);
+            if (HasAnimator) anim!.SetTrigger(GameConstants.Anim.Hurt);
             CancelIFrames();
-            iframesCts = new CancellationTokenSource();
-            _ = IFramesAsync(iframesCts.Token);
+            if (iFramesDuration > 0f && flashCount > 0)
+            {
+                iframesCts = new CancellationTokenSource();
+                _ = IFramesAsync(iframesCts.Token, iframesGeneration);
+            }
             ServiceLocator.Get<IAudioManager>()?.PlaySound(hurtSound);
             VfxPool.Spawn(hitParticles, transform.position, Quaternion.identity);
+            if (isPlayer) impulseSource?.GenerateImpulseWithForce(0.8f);
         }
 
         /// <summary>Applies continuous damage without arming i-frames (DoT surfaces).</summary>
@@ -121,35 +137,45 @@ namespace Gameplay.Combat
         /// <summary>Applies damage and dies on zero. Returns true when the hit was fatal.</summary>
         bool ReduceHealth(float amount)
         {
-            currentHealth = Mathf.Max(0, currentHealth - amount);
+            if (dead || amount <= 0f) return false;
+            currentHealth = Math.Max(0f, currentHealth - amount);
             NotifyHealthChanged();
-            if (currentHealth > 0) return false;
+            if (currentHealth > 0f) return false;
+            dead = true;
             Die();
             return true;
         }
 
         public void Heal(float value)
         {
-            currentHealth = Mathf.Min(maxHealth, currentHealth + value);
+            if (dead || value <= 0f) return;
+            float next = Math.Min(maxHealth, currentHealth + value);
+            if (next == currentHealth) return;
+            currentHealth = next;
             NotifyHealthChanged();
         }
 
         void Die()
         {
-            if (dead) return;
-            dead = true;
             SetComponentsEnabled(false);
             // A corpse must not keep blocking or damaging anything; a respawn re-enables these.
             foreach (var col in ownColliders)
                 if (col != null) col.enabled = false;
-            anim.SetBool(GameConstants.Anim.Grounded, true);
-            anim.SetTrigger(GameConstants.Anim.Die);
+            if (HasAnimator)
+            {
+                if (isPlayer) anim!.SetBool(GameConstants.Anim.Grounded, true);
+                anim.SetTrigger(GameConstants.Anim.Die);
+            }
             ServiceLocator.Get<IAudioManager>()?.PlaySound(deathSound);
             VfxPool.Spawn(deathParticles, transform.position, Quaternion.identity);
-            if (isPlayer) EventBus.Raise(new PlayerDiedEvent());
+            if (isPlayer)
+            {
+                impulseSource?.GenerateImpulseWithForce(1.2f);
+                EventBus.Raise(new PlayerDiedEvent());
+            }
         }
 
-        async Awaitable IFramesAsync(CancellationToken ct)
+        async Awaitable IFramesAsync(CancellationToken ct, int generation)
         {
             invulnerable = true;
             IgnoreOverlappingColliders(true);
@@ -159,8 +185,10 @@ namespace Gameplay.Combat
                 float interval = iFramesDuration / (flashCount * 2);
                 for (int i = 0; i < flashCount; i++)
                 {
+                    if (generation != iframesGeneration) return;
                     sprite.color = hurtColor;
                     await Awaitable.WaitForSecondsAsync(interval, ct);
+                    if (generation != iframesGeneration) return;
                     sprite.color = normalColor;
                     await Awaitable.WaitForSecondsAsync(interval, ct);
                 }
@@ -171,8 +199,12 @@ namespace Gameplay.Combat
             }
             finally
             {
-                IgnoreOverlappingColliders(false);
-                invulnerable = false;
+                if (generation == iframesGeneration)
+                {
+                    iframesCts?.Dispose();
+                    iframesCts = null;
+                    RestoreIFrameState();
+                }
             }
         }
 
@@ -219,7 +251,6 @@ namespace Gameplay.Combat
         void OnDestroy()
         {
             CancelIFrames();
-            IgnoreOverlappingColliders(false);
         }
 
         void NotifyHealthChanged() { if (isPlayer) EventBus.Raise(new HealthChangedEvent(currentHealth, maxHealth)); }
