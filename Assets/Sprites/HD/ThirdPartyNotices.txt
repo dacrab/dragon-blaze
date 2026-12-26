@@ -25,6 +25,16 @@ Art assets under Assets/Sprites/HD are assembled from the following open-license
   - Level3 "Snow" (Assets/Sprites/HD/Tiles/Snow_Tile_*.png): from "Ice Mountains Tileset"
     by CookieEfedu (CC BY 4.0).
     https://opengameart.org/content/ice-mountains-tileset
+  - Biome decor props (Assets/Sprites/HD/Decor/{Mountain_Bush,Mountain_RuinPillar,
+    Desert_Skull,Desert_BarrelCactus,Desert_FlowerGrass,Desert_DeadBush,Desert_Boulder,
+    Desert_Palm,Graveyard_CrossBush,Graveyard_Statue,Graveyard_Bush,
+    Graveyard_GravestoneCross,Graveyard_GravestoneBroken}.png): cropped from
+    "GothicVania Cemetery Pack" (objects.png, tileset.png) by Luis Zuno (@ansimuz) (CC BY 3.0).
+    https://opengameart.org/content/gothicvania-cemetery-pack
+  - Biome decor props (Assets/Sprites/HD/Decor/{Mountain_RockPile,Snow_IceCrystal,
+    Snow_IceSpike,Snow_RockPile,Snow_Drift,Snow_RockCap}.png): cropped from
+    "Ice Mountains Tileset" by CookieEfedu (CC BY 4.0).
+    https://opengameart.org/content/ice-mountains-tileset
 
 The MIT-licensed Red Runner project (https://github.com/BayatGames/RedRunner),
 Copyright (c) 2017 Bayat Games, is the source of the arrows and saw sprites.
@@ -70,7 +80,7 @@ SOFTWARE.
   Layers renamed to Graveyard_*.png; pixels unchanged.
   https://opengameart.org/content/gothicvania-cemetery-pack
 - Exit/arrival portal sprites (Assets/Sprites/HD/Props/Portal) cropped from
-  "Portals" (portalRings2.png) by LetargicDev (CC0 1.0).
+  "Portals" (portalRings2.png) by LetargicDev (CC0 1.0), with biome palette variants.
   https://opengameart.org/content/portals
 
 Derived from the project's own assets (no new third-party sources):
