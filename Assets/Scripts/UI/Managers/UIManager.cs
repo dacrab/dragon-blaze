@@ -110,6 +110,10 @@ namespace UI.Managers
             if (continueButton != null)
                 continueButton.gameObject.SetActive(menu && (ServiceLocator.Get<IGameManager>()?.SaveDataExists() ?? false));
             RefreshCoinDisplay();
+
+            // First-time controls reminder on the opening level.
+            if (!menu && scene.name == GameConfig.Default.FirstLevelSceneName)
+                Menus.ControlsHint.ShowIfFirstTime(transform);
         }
     }
 }

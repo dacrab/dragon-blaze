@@ -43,6 +43,25 @@ namespace DragonBlaze.Tests
         }
 
         [Test]
+        public void Save_ThenLoad_RoundTripsProgressFields()
+        {
+            service.Save(new SaveData
+            {
+                totalCoins = 17,
+                levelName = "Level2",
+                unlockedLevelIndex = 2,
+                runDeaths = 3,
+                runTime = 91.5f,
+            });
+
+            var data = service.Load();
+            Assert.IsNotNull(data);
+            Assert.AreEqual(2, data!.unlockedLevelIndex);
+            Assert.AreEqual(3, data.runDeaths);
+            Assert.AreEqual(91.5f, data.runTime, 0.001f);
+        }
+
+        [Test]
         public void Load_CorruptFile_ReturnsNull()
         {
             LogAssert.ignoreFailingMessages = true;

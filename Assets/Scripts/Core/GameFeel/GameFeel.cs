@@ -27,6 +27,7 @@ namespace Core.GameFeel
         public static void HitStop(float duration)
         {
             if (duration <= 0f || !GameStateManager.IsCurrentlyPlaying) return;
+            if (!Core.Settings.AccessibilitySettings.HitStop) return;
             HitStopRunner.Request(duration);
         }
     }
@@ -66,10 +67,12 @@ namespace Core.GameFeel
         {
             if (!active) return;
             // A pause/game-over state owns time scale; never overwrite it when hit-stop ends.
-            if (!GameStateManager.IsCurrentlyPlaying)
+            // Turning hit-stop off in the options must also release a freeze already in progress.
+            if (!GameStateManager.IsCurrentlyPlaying || !Core.Settings.AccessibilitySettings.HitStop)
             {
                 active = false;
                 remaining = 0f;
+                if (GameStateManager.IsCurrentlyPlaying) Time.timeScale = restoreScale;
                 return;
             }
             remaining -= Time.unscaledDeltaTime;

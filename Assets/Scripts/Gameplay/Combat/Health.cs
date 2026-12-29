@@ -188,6 +188,7 @@ namespace Gameplay.Combat
                 GameFeel.DeathBurst(transform.position);
                 var feelCfg = GameFeelConfig.Default;
                 GameFeel.HitStop(feelCfg != null ? feelCfg.enemyDeathHitStop : 0.07f);
+                EventBus.Raise(new EnemyDefeatedEvent(gameObject.GetInstanceID()));
             }
         }
 

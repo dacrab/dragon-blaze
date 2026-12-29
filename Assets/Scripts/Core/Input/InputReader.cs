@@ -219,6 +219,15 @@ namespace Core.Input
             PlayerPrefs.Save();
         }
 
+        /// <summary>Drops every persisted rebind so controls return to the defaults in the actions asset.</summary>
+        public void ResetBindingOverrides()
+        {
+            if (inputActions == null) return;
+            inputActions.RemoveAllBindingOverrides();
+            PlayerPrefs.DeleteKey(BindingOverridesKey);
+            PlayerPrefs.Save();
+        }
+
         /// <summary>Menu mode: gameplay actions off, UI interaction on.</summary>
         public void EnableUIInput()
         {

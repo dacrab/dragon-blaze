@@ -14,8 +14,18 @@ namespace UI.Managers
         {
             var gameManager = ServiceLocator.Get<IGameManager>();
             gameManager?.ResetCoins();
+            gameManager?.StartNewRun();
             gameManager?.SaveGame(true);
             ServiceLocator.Get<ISceneLoader>()?.LoadScene(GameConfig.Default.FirstLevelSceneName);
+        }
+
+        /// <summary>UnityEvent/level-select entry point; refuses locked levels.</summary>
+        public void LoadLevel(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName)) return;
+            var gameManager = ServiceLocator.Get<IGameManager>();
+            if (gameManager != null && !gameManager.IsLevelUnlocked(sceneName)) return;
+            ServiceLocator.Get<ISceneLoader>()?.LoadScene(sceneName);
         }
 
         public void ContinueGame() =>

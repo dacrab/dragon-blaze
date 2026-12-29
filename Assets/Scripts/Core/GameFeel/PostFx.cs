@@ -66,7 +66,7 @@ namespace Core.GameFeel
 
         void OnRenderImage(RenderTexture source, RenderTexture destination)
         {
-            if (material == null)
+            if (material == null || !Core.Settings.AccessibilitySettings.PostFx)
             {
                 Graphics.Blit(source, destination);
                 return;

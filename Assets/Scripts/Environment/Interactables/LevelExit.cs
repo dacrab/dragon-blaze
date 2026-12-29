@@ -5,6 +5,7 @@ using Core.Input;
 using Core.Pooling;
 using Core.Services;
 using Core.State;
+using Gameplay.Combat;
 
 namespace Environment.Interactables
 {
@@ -13,9 +14,13 @@ namespace Environment.Interactables
     {
         [SerializeField] SpriteRenderer? indicatorSprite;
         [SerializeField] GameObject? interactParticleSystemPrefab;
+        [Tooltip("Optional boss that must be defeated before the exit becomes usable.")]
+        [SerializeField] Health? boss;
 
         InputReader? inputReader;
         bool playerInTrigger, used;
+
+        bool BossDefeated => boss == null || !boss.IsAlive;
 
         // Awake, not Start: trigger callbacks can run before Start, and Start would then hide the indicator
         // while the player is already standing on the exit.
@@ -25,19 +30,27 @@ namespace Environment.Interactables
         {
             inputReader = InputReader.Instance;
             if (inputReader != null) inputReader.InteractEvent += OnInteract;
+            EventBus.Subscribe<EnemyDefeatedEvent>(OnEnemyDefeated);
         }
 
         void OnDisable()
         {
             if (inputReader != null) inputReader.InteractEvent -= OnInteract;
             inputReader = null;
+            EventBus.Unsubscribe<EnemyDefeatedEvent>(OnEnemyDefeated);
+        }
+
+        void OnEnemyDefeated(EnemyDefeatedEvent e)
+        {
+            if (boss != null && boss.gameObject.GetInstanceID() == e.EnemyInstanceId)
+                SetIndicator(playerInTrigger && BossDefeated);
         }
 
         void OnTriggerEnter2D(Collider2D collision)
         {
             if (!collision.CompareTag(GameConstants.Tags.Player)) return;
             playerInTrigger = true;
-            SetIndicator(true);
+            SetIndicator(BossDefeated);
         }
 
         void OnTriggerExit2D(Collider2D collision)
@@ -51,6 +64,7 @@ namespace Environment.Interactables
         {
             if (!GameStateManager.IsCurrentlyPlaying) return;
             if (!playerInTrigger || used) return;
+            if (!BossDefeated) return;
             used = true;
             playerInTrigger = false;
             SetIndicator(false);

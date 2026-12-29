@@ -14,6 +14,9 @@ namespace UI.HUD
             Fullscreen,
             VSync,
             Resolution,
+            ScreenShake,
+            HitStop,
+            PostFx,
         }
 
         [SerializeField] Option option;
@@ -36,6 +39,15 @@ namespace UI.HUD
                 case Option.Resolution:
                     DisplaySettings.CycleResolution();
                     break;
+                case Option.ScreenShake:
+                    AccessibilitySettings.ToggleScreenShake();
+                    break;
+                case Option.HitStop:
+                    AccessibilitySettings.ToggleHitStop();
+                    break;
+                case Option.PostFx:
+                    AccessibilitySettings.TogglePostFx();
+                    break;
             }
             Refresh();
         }
@@ -49,6 +61,9 @@ namespace UI.HUD
                 Option.Fullscreen => DisplaySettings.FullscreenLabel,
                 Option.VSync => DisplaySettings.VSyncLabel,
                 Option.Resolution => DisplaySettings.ResolutionLabel,
+                Option.ScreenShake => AccessibilitySettings.ScreenShakeLabel,
+                Option.HitStop => AccessibilitySettings.HitStopLabel,
+                Option.PostFx => AccessibilitySettings.PostFxLabel,
                 _ => string.Empty,
             };
         }

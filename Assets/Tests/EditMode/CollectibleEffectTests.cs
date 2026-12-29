@@ -12,9 +12,14 @@ namespace DragonBlaze.Tests
         {
             public int Coins;
             public int TotalCoins => Coins;
+            public int UnlockedLevelIndex => 1;
+            public int RunDeaths => 0;
+            public float RunTime => 0f;
 
             public void AddCoins(int value) => Coins += value;
             public void ResetCoins() => Coins = 0;
+            public void StartNewRun() { }
+            public bool IsLevelUnlocked(string sceneName) => true;
             public void SaveGame(bool isNewGame = false) { }
             public bool SaveDataExists() => false;
             public string GetLastSavedLevelName() => "Level1";

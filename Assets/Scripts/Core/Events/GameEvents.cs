@@ -30,6 +30,14 @@ namespace Core.Events
 
     public readonly struct LevelCompletedEvent { }
 
+    /// <summary>Raised when a non-player Health dies; used by boss gates and run tracking.</summary>
+    public readonly struct EnemyDefeatedEvent
+    {
+        public readonly int EnemyInstanceId;
+
+        public EnemyDefeatedEvent(int enemyInstanceId) => EnemyInstanceId = enemyInstanceId;
+    }
+
     public readonly struct DialogueStateChangedEvent
     {
         public readonly bool Open;

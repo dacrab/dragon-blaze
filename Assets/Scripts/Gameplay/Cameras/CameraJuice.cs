@@ -31,7 +31,7 @@ namespace Gameplay.Cameras
 
         public void Shake(float force)
         {
-            if (force <= 0f) return;
+            if (force <= 0f || !Core.Settings.AccessibilitySettings.ScreenShake) return;
             var player = ServiceLocator.Get<IPlayer>();
             var source = player?.Transform != null ? player.Transform.GetComponentInParent<CinemachineImpulseSource>() : null;
             if (source != null) source.GenerateImpulseWithForce(force);

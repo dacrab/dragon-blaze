@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 546507c0082ba6b67940fa7ec80c80d3, type: 3}
+  m_Name: BossEnemyConfig
+  m_EditorClassIdentifier: DragonBlaze.Gameplay::Gameplay.Characters.Enemies.EnemyConfigSO
+  damage: 20
+  speed: 2.5
+  attackCooldown: 0.9
+  attackRange: 1.5
+  chaseSpeed: 2.5
+  detectionRange: 16
+  animatorController: {fileID: 9100000, guid: e4566a9a902779949ab109767dbe1ca5, type: 2}
+  attackSound: {fileID: 8300000, guid: d95b11d6067565941959bdc0fe2acacc, type: 3}

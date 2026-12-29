@@ -140,6 +140,39 @@
                     "isPartOfComposite": false
                 },
                 {
+                    "name": "Gamepad D-Pad",
+                    "id": "db3013c612dd41139251a502e2c105c5",
+                    "path": "1DAxis",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Move",
+                    "isComposite": true,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "negative",
+                    "id": "efd03f342405485a822b6f82b20d9299",
+                    "path": "<Gamepad>/dpad/left",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
+                    "name": "positive",
+                    "id": "1d204ca498444c34a0b2ae5022d4c6b1",
+                    "path": "<Gamepad>/dpad/right",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Move",
+                    "isComposite": false,
+                    "isPartOfComposite": true
+                },
+                {
                     "name": "Space",
                     "id": "54a76b5557f440eb8526024f39015c19",
                     "path": "<Keyboard>/space",
@@ -209,6 +242,17 @@
                     "name": "E",
                     "id": "fee50a2de79640b591bc882af7c5b648",
                     "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Interact",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "Gamepad B",
+                    "id": "93be946ea2d3453d87901857b68ff2dd",
+                    "path": "<Gamepad>/buttonEast",
                     "interactions": "",
                     "processors": "",
                     "groups": "",

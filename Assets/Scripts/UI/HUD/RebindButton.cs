@@ -21,6 +21,9 @@ namespace UI.HUD
 
         void OnEnable() => Refresh();
 
+        /// <summary>Re-reads the current binding text; used after a global reset.</summary>
+        public void RefreshLabel() => Refresh();
+
         void Refresh()
         {
             if (label == null) label = GetComponentInChildren<TMP_Text>(true);

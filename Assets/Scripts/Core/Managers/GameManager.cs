@@ -6,11 +6,12 @@ using Core.Constants;
 using Core.Events;
 using Core.Persistence;
 using Core.Services;
+using Core.State;
 
 namespace Core.Managers
 {
     /// <summary>
-    /// Persistent cross-scene state: coins, saves, and last-level tracking.
+    /// Persistent cross-scene state: coins, saves, last-level tracking, level unlocks and run stats.
     /// Self-bootstraps before the first scene so no scene placement is required.
     /// </summary>
     public sealed class GameManager : MonoBehaviour, IGameManager
@@ -23,8 +24,14 @@ namespace Core.Managers
         string? lastLevel;
 
         int totalCoins;
+        int unlockedLevelIndex = 1;
+        int runDeaths;
+        float runTime;
 
         public int TotalCoins => totalCoins;
+        public int UnlockedLevelIndex => unlockedLevelIndex;
+        public int RunDeaths => runDeaths;
+        public float RunTime => runTime;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => instance = null;
@@ -44,6 +51,7 @@ namespace Core.Managers
             saveService = new SaveService(Path.Combine(Application.persistentDataPath, GameConfig.Default.saveFileName));
             ServiceLocator.Register<IGameManager>(this);
             EventBus.Subscribe<LevelCompletedEvent>(OnLevelCompleted);
+            EventBus.Subscribe<PlayerDiedEvent>(OnPlayerDied);
             Load();
         }
 
@@ -51,8 +59,15 @@ namespace Core.Managers
         {
             if (instance != this) return;
             EventBus.Unsubscribe<LevelCompletedEvent>(OnLevelCompleted);
+            EventBus.Unsubscribe<PlayerDiedEvent>(OnPlayerDied);
             ServiceLocator.Unregister<IGameManager>();
             instance = null;
+        }
+
+        void Update()
+        {
+            // Time scale is zero while paused/game over, so deltaTime naturally tracks only active play.
+            if (GameStateManager.IsCurrentlyPlaying) runTime += Time.deltaTime;
         }
 
         void OnApplicationQuit()
@@ -60,11 +75,21 @@ namespace Core.Managers
             if (instance == this) SaveGame();
         }
 
+        void OnPlayerDied(PlayerDiedEvent _) => runDeaths++;
+
         void OnLevelCompleted(LevelCompletedEvent _)
         {
             // Remember the level just finished before the credits take over the active scene.
-            lastLevel = SceneManager.GetActiveScene().name;
+            string? completed = PlayableLevelOr(SceneManager.GetActiveScene().name) ?? lastLevel;
+            lastLevel = completed;
+            UnlockAfter(completed);
             SaveGame(false);
+        }
+
+        public void StartNewRun()
+        {
+            runDeaths = 0;
+            runTime = 0f;
         }
 
         public void AddCoins(int value)
@@ -86,10 +111,26 @@ namespace Core.Managers
             if (isNewGame) lastLevel = GameConfig.Default.FirstLevelSceneName;
             else lastLevel = PlayableLevelOr(SceneManager.GetActiveScene().name) ?? lastLevel;
 
-            saveService?.Save(new SaveData { totalCoins = totalCoins, levelName = lastLevel });
+            saveService?.Save(new SaveData
+            {
+                totalCoins = totalCoins,
+                levelName = lastLevel,
+                unlockedLevelIndex = unlockedLevelIndex,
+                runDeaths = runDeaths,
+                runTime = runTime,
+            });
         }
 
         public bool SaveDataExists() => saveService != null && saveService.SaveDataExists();
+
+        public bool IsLevelUnlocked(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName)) return false;
+            var config = GameConfig.Default;
+            int index = Array.IndexOf(config.levelOrder, sceneName);
+            if (index <= 0 || config.IsMenuScene(sceneName)) return false;
+            return index <= unlockedLevelIndex;
+        }
 
         void Load()
         {
@@ -98,12 +139,34 @@ namespace Core.Managers
             if (data == null) return;
             totalCoins = Mathf.Max(0, data.totalCoins);
             lastLevel = data.levelName;
+            unlockedLevelIndex = Mathf.Clamp(data.unlockedLevelIndex, 1, Mathf.Max(1, LastPlayableIndex()));
+            runDeaths = Mathf.Max(0, data.runDeaths);
+            runTime = Mathf.Max(0f, data.runTime);
             EventBus.Raise(new ScoreChangedEvent(totalCoins));
         }
 
         public string GetLastSavedLevelName()
         {
             return PlayableLevelOr(lastLevel) ?? GameConfig.Default.FirstLevelSceneName ?? string.Empty;
+        }
+
+        void UnlockAfter(string? completedLevel)
+        {
+            if (string.IsNullOrEmpty(completedLevel)) return;
+            var order = GameConfig.Default.levelOrder;
+            int completedIndex = Array.IndexOf(order, completedLevel);
+            if (completedIndex <= 0) return;
+            int next = Math.Min(completedIndex + 1, Math.Max(1, LastPlayableIndex()));
+            if (next > unlockedLevelIndex) unlockedLevelIndex = next;
+        }
+
+        static int LastPlayableIndex()
+        {
+            var config = GameConfig.Default;
+            var order = config.levelOrder;
+            for (int i = order.Length - 1; i >= 1; i--)
+                if (!config.IsMenuScene(order[i])) return i;
+            return 1;
         }
 
         /// <summary>Returns <paramref name="levelName"/> when it is a real playable level, otherwise null.</summary>
