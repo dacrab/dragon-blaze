@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using Core.Constants;
 using Core.Events;
 using Core.Services;
@@ -12,9 +13,12 @@ namespace UI.Menus
     {
         [SerializeField] float loadingProgressThreshold = 0.9f;
         [SerializeField] float minimumLoadingTime = 0.3f;
+        [SerializeField] float fadeToBlackDuration = 0.3f;
+        [SerializeField] float fadeFromBlackDuration = 0.45f;
 
         static LoadingManager? instance;
         bool isLoading;
+        CanvasGroup? fadeGroup;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetInstance() => instance = null;
@@ -32,6 +36,52 @@ namespace UI.Menus
             instance = this;
             DontDestroyOnLoad(gameObject);
             ServiceLocator.Register<ISceneLoader>(this);
+            BuildFadeOverlay();
+        }
+
+        /// <summary>Persistent black curtain above every canvas: fades out before scene activation, back in after.</summary>
+        void BuildFadeOverlay()
+        {
+            var go = new GameObject("SceneFade", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+            go.transform.SetParent(transform, false);
+            var canvas = go.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 500;
+            fadeGroup = go.GetComponent<CanvasGroup>();
+            fadeGroup.alpha = 0f;
+            fadeGroup.blocksRaycasts = false;
+            fadeGroup.interactable = false;
+
+            var imageGo = new GameObject("Black", typeof(RectTransform), typeof(Image));
+            imageGo.transform.SetParent(go.transform, false);
+            var rt = (RectTransform)imageGo.transform;
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = Vector2.one;
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            var image = imageGo.GetComponent<Image>();
+            image.color = Color.black;
+            image.raycastTarget = false;
+        }
+
+        async Awaitable FadeTo(float target, float duration)
+        {
+            if (fadeGroup == null) return;
+            float start = fadeGroup.alpha;
+            if (duration <= 0f || Mathf.Approximately(start, target))
+            {
+                fadeGroup.alpha = target;
+                return;
+            }
+            float elapsed = 0f;
+            while (elapsed < duration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                if (fadeGroup == null) return;
+                fadeGroup.alpha = Mathf.SmoothStep(start, target, Mathf.Clamp01(elapsed / duration));
+                await Awaitable.NextFrameAsync();
+            }
+            if (fadeGroup != null) fadeGroup.alpha = target;
         }
 
         void OnDestroy()
@@ -62,6 +112,7 @@ namespace UI.Menus
             var ui = ServiceLocator.Get<UIManager>();
             try
             {
+                await FadeTo(1f, fadeToBlackDuration);
                 ui?.ShowLoadingScreen(true);
 
                 if (string.IsNullOrEmpty(sceneName))
@@ -94,6 +145,9 @@ namespace UI.Menus
                 float end = Time.unscaledTime + minimumLoadingTime;
                 while (Time.unscaledTime < end) await Awaitable.NextFrameAsync();
                 op.allowSceneActivation = true;
+                // Activation happens asynchronously after the flag flips; keep the overlay and the
+                // isLoading lock until the new scene is actually live.
+                while (!op.isDone) await Awaitable.NextFrameAsync();
             }
             catch (Exception e)
             {
@@ -102,8 +156,12 @@ namespace UI.Menus
             finally
             {
                 // Always drop the overlay and unlock the loader, or the game is stuck behind a loading screen.
-                ui?.ShowLoadingScreen(false);
+                // Resolve the UI again: the one captured before the load belonged to the scene that was just
+                // unloaded, and touching a destroyed UIManager here would abort this block before the fade-out.
+                var currentUi = ServiceLocator.Get<UIManager>();
+                if (currentUi != null) currentUi.ShowLoadingScreen(false);
                 isLoading = false;
+                _ = FadeTo(0f, fadeFromBlackDuration);
             }
         }
     }

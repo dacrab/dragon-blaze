@@ -143,7 +143,10 @@ namespace DragonBlaze.Tests
                     "canceled old i-frames must not clear the newer hit's invulnerability");
                 Assert.AreSame(cts, GetField<Health, System.Threading.CancellationTokenSource?>(playerHealth, "iframesCts"));
 
-                yield return new WaitForSecondsRealtime(0.25f);
+                // The flash runs one await per frame, so a fixed realtime slice is not enough on slow editor frames.
+                float iframeDeadline = Time.realtimeSinceStartup + 3f;
+                while (GetField<Health, bool>(playerHealth, "invulnerable") && Time.realtimeSinceStartup < iframeDeadline)
+                    yield return null;
                 Assert.IsFalse(GetField<Health, bool>(playerHealth, "invulnerable"));
                 Assert.AreEqual(Color.white, renderer.color);
                 Assert.IsNull(GetField<Health, System.Threading.CancellationTokenSource?>(playerHealth, "iframesCts"));

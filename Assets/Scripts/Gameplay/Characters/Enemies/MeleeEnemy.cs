@@ -50,7 +50,8 @@ namespace Gameplay.Characters.Enemies
             float currentX = body != null ? body.position.x : transform.position.x;
             float dir = Mathf.Sign(playerTransform.position.x - currentX);
             float newX = currentX + dir * (config != null ? config.chaseSpeed : 0f) * Time.fixedDeltaTime;
-            if (patrol == null || (newX >= patrol.LeftEdge.position.x && newX <= patrol.RightEdge.position.x))
+            if (patrol == null || patrol.LeftEdge == null || patrol.RightEdge == null ||
+                (newX >= patrol.LeftEdge.position.x && newX <= patrol.RightEdge.position.x))
             {
                 KinematicBody.MoveTo(body, transform, new(newX, transform.position.y, transform.position.z));
                 facing.Apply(transform, playerTransform.position.x - currentX);
@@ -73,8 +74,9 @@ namespace Gameplay.Characters.Enemies
         }
 
         bool InPatrolBounds() =>
-            patrol == null || (playerTransform != null && playerTransform.position.x >= patrol.LeftEdge.position.x &&
-                              playerTransform.position.x <= patrol.RightEdge.position.x);
+            patrol == null || patrol.LeftEdge == null || patrol.RightEdge == null ||
+            (playerTransform != null && playerTransform.position.x >= patrol.LeftEdge.position.x &&
+             playerTransform.position.x <= patrol.RightEdge.position.x);
 
         bool InAttackRange() =>
             playerTransform != null && (transform.position - playerTransform.position).sqrMagnitude <= attackRangeSqr;

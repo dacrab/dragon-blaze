@@ -82,11 +82,16 @@ namespace DragonBlaze.Tests
             state.ChangeState(GameState.Gameplay);
             try
             {
+                float start = Time.unscaledTime;
                 EventBus.Raise(new PlayerDiedEvent());
-                yield return new WaitForSecondsRealtime(0.25f);
+                // Must not flip on the same frame: the death animation gets to play first.
                 Assert.AreEqual(GameState.Gameplay, state.CurrentState, "GameOver should let the death animation play first");
-                yield return new WaitForSecondsRealtime(1f);
+                // Wait for the state instead of a fixed realtime slice: slow editor frames can overshoot a fixed wait.
+                float deadline = start + GameConstants.DeathScreenDelay + 2f;
+                while (state.CurrentState != GameState.GameOver && Time.unscaledTime < deadline) yield return null;
                 Assert.AreEqual(GameState.GameOver, state.CurrentState, "GameOver should arrive after the death animation");
+                Assert.GreaterOrEqual(Time.unscaledTime - start, GameConstants.DeathScreenDelay - 0.1f,
+                    "GameOver must wait out the death animation delay");
             }
             finally
             {

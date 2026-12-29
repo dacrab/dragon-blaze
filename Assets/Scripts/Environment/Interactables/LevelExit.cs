@@ -3,6 +3,7 @@ using Core.Constants;
 using Core.Events;
 using Core.Input;
 using Core.Pooling;
+using Core.Services;
 using Core.State;
 
 namespace Environment.Interactables
@@ -55,6 +56,7 @@ namespace Environment.Interactables
             SetIndicator(false);
 
             PlayParticles();
+            ServiceLocator.Get<ICameraJuice>()?.ZoomPunch();
             // LoadingManager and GameManager both listen: this saves progress and loads the next level.
             EventBus.Raise(new LevelCompletedEvent());
         }

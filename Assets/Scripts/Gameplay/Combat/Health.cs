@@ -4,6 +4,7 @@ using System.Threading;
 using UnityEngine;
 using Core.Constants;
 using Core.Events;
+using Core.GameFeel;
 using Core.Managers;
 using Core.Pooling;
 using Core.Services;
@@ -124,7 +125,16 @@ namespace Gameplay.Combat
             }
             ServiceLocator.Get<IAudioManager>()?.PlaySound(hurtSound);
             VfxPool.Spawn(hitParticles, transform.position, Quaternion.identity);
-            if (isPlayer) impulseSource?.GenerateImpulseWithForce(0.8f);
+            if (isPlayer)
+            {
+                impulseSource?.GenerateImpulseWithForce(0.8f);
+            }
+            else
+            {
+                GameFeel.HitSpark(transform.position);
+                var feelCfg = GameFeelConfig.Default;
+                GameFeel.HitStop(feelCfg != null ? feelCfg.enemyHitStop : 0.035f);
+            }
         }
 
         /// <summary>Applies continuous damage without arming i-frames (DoT surfaces).</summary>
@@ -164,7 +174,7 @@ namespace Gameplay.Combat
             if (HasAnimator)
             {
                 if (isPlayer) anim!.SetBool(GameConstants.Anim.Grounded, true);
-                anim.SetTrigger(GameConstants.Anim.Die);
+                anim!.SetTrigger(GameConstants.Anim.Die);
             }
             ServiceLocator.Get<IAudioManager>()?.PlaySound(deathSound);
             VfxPool.Spawn(deathParticles, transform.position, Quaternion.identity);
@@ -172,6 +182,12 @@ namespace Gameplay.Combat
             {
                 impulseSource?.GenerateImpulseWithForce(1.2f);
                 EventBus.Raise(new PlayerDiedEvent());
+            }
+            else
+            {
+                GameFeel.DeathBurst(transform.position);
+                var feelCfg = GameFeelConfig.Default;
+                GameFeel.HitStop(feelCfg != null ? feelCfg.enemyDeathHitStop : 0.07f);
             }
         }
 

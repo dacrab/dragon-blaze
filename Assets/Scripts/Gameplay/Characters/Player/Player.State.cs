@@ -2,6 +2,7 @@ using System.Threading;
 using UnityEngine;
 using Core.Constants;
 using Core.Events;
+using Core.GameFeel;
 using Core.Managers;
 using Core.Pooling;
 using Core.Services;
@@ -17,11 +18,13 @@ namespace Gameplay.Characters.Player
 
         void OnRespawn(PlayerRespawnEvent _)
         {
-            // Always respawn: with no checkpoint (or one already consumed) fall back to the spawn point,
+            // Always respawn: with no checkpoint fall back to the spawn point,
             // otherwise the player is left dead while the UI has already resumed play.
+            // A checkpoint stays armed for the rest of the level; its trigger collider was disabled on
+            // pickup, so only a scene reload or a new checkpoint changes where the player returns.
             transform.position = checkpoint ?? spawnPosition;
-            // A checkpoint is consumed on use, so the player can arm another one afterwards.
-            checkpoint = null;
+            horizontalInput = 0;
+            rb.linearVelocity = Vector2.zero;
             stats.Clear();
             CancelDash();
             jumpCount = config.extraJumps;
@@ -30,6 +33,10 @@ namespace Gameplay.Characters.Player
             wallSliding = false;
             interacting = false;
             attackTimer = 0;
+            fallSpeed = 0f;
+            runDustTimer = 0f;
+            wasGrounded = false;
+            squash?.Kick(1f, 1f, 0.01f);
             anim.ResetTrigger(GameConstants.Anim.Die);
             anim.SetTrigger(GameConstants.Anim.Respawn);
         }
@@ -40,6 +47,7 @@ namespace Gameplay.Characters.Player
             // Store the point, not the collider: the collider is disabled below and must never be re-enabled.
             checkpoint = col.transform.position;
             ServiceLocator.Get<IAudioManager>()?.PlaySound(checkpointSound);
+            GameFeel.CheckpointPulse(col.transform.position);
             col.enabled = false;
             col.GetComponent<Animator>()?.SetTrigger(GameConstants.Anim.Activate);
         }

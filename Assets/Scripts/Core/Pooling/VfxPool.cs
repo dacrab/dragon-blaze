@@ -12,7 +12,7 @@ namespace Core.Pooling
     /// </summary>
     public static class VfxPool
     {
-        static readonly Dictionary<int, ObjectPool<GameObject>> pools = new();
+        static readonly Dictionary<GameObject, ObjectPool<GameObject>> pools = new();
         static Transform? root;
 
         static Transform Root => root != null ? root : root = CreateRoot();
@@ -29,8 +29,7 @@ namespace Core.Pooling
 
         static ObjectPool<GameObject> GetPool(GameObject prefab)
         {
-            int id = prefab.GetInstanceID();
-            if (pools.TryGetValue(id, out var pool)) return pool;
+            if (pools.TryGetValue(prefab, out var pool)) return pool;
 
             pool = new ObjectPool<GameObject>(
                 createFunc: () =>
@@ -53,7 +52,7 @@ namespace Core.Pooling
                 defaultCapacity: 4,
                 maxSize: 32
             );
-            pools.Add(id, pool);
+            pools.Add(prefab, pool);
             return pool;
         }
 
@@ -65,7 +64,11 @@ namespace Core.Pooling
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reset() => pools.Clear();
+        static void Reset()
+        {
+            pools.Clear();
+            root = null;
+        }
     }
 
     public sealed class VfxRecycler : MonoBehaviour

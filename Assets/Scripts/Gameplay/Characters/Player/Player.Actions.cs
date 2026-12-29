@@ -3,6 +3,7 @@ using System.Threading;
 using UnityEngine;
 using Core.Constants;
 using Core.Events;
+using Core.GameFeel;
 using Core.Managers;
 using Core.Services;
 using Core.State;
@@ -33,6 +34,8 @@ namespace Gameplay.Characters.Player
             rb.linearVelocity = new(rb.linearVelocity.x, JumpPower);
             ServiceLocator.Get<IAudioManager>()?.PlaySound(jumpSound);
             SpawnVfx(jumpVfx);
+            var jumpCfg = GameFeelConfig.Default;
+            squash?.Kick(0.86f, jumpCfg != null ? jumpCfg.jumpStretch : 1.22f, jumpCfg != null ? jumpCfg.squashDuration : 0.18f);
             if (!IsGrounded && !canCoyote) jumpCount--;
             if (canCoyote) coyoteTimer = 0;
         }
@@ -53,6 +56,9 @@ namespace Gameplay.Characters.Player
             rb.linearVelocity = new(transform.localScale.x * config.dashSpeed, 0);
             ServiceLocator.Get<IAudioManager>()?.PlaySound(dashSound);
             SpawnVfx(dashVfx);
+            var dashCfg = GameFeelConfig.Default;
+            squash?.Kick(dashCfg != null ? dashCfg.dashStretch : 1.3f, 0.76f, 0.16f);
+            dashGhostTimer = 0f;
             ReplaceCts(ref dashCts);
             _ = EndDashAsync(dashCts!.Token);
         }
@@ -108,6 +114,8 @@ namespace Gameplay.Characters.Player
             Flip();
             ServiceLocator.Get<IAudioManager>()?.PlaySound(jumpSound);
             SpawnVfx(jumpVfx);
+            var jumpCfg = GameFeelConfig.Default;
+            squash?.Kick(0.86f, jumpCfg != null ? jumpCfg.jumpStretch : 1.22f, jumpCfg != null ? jumpCfg.squashDuration : 0.18f);
         }
     }
 }

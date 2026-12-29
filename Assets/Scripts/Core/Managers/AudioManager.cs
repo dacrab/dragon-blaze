@@ -107,6 +107,13 @@ namespace Core.Managers
             ServiceLocator.Unregister<IAudioManager>();
         }
 
+        void OnApplicationQuit()
+        {
+            // Volume changes are held in PlayerPrefs memory during play; flush once on exit instead of
+            // writing the prefs file on every slider drag step.
+            if (instance == this) PlayerPrefs.Save();
+        }
+
         void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (mode == LoadSceneMode.Single) PlaySceneMusic(scene.name);
@@ -115,7 +122,7 @@ namespace Core.Managers
         void PlaySceneMusic(string sceneName)
         {
             // Scenes without an AudioListener (e.g. the empty scene PlayMode tests start in) cannot play audio.
-            if (Object.FindFirstObjectByType<AudioListener>() == null) return;
+            if (Object.FindAnyObjectByType<AudioListener>() == null) return;
             var config = GameConfig.Default;
             var clip = config.MusicForScene(sceneName)
                        ?? (config.IsMenuScene(sceneName) ? config.menuMusic : config.levelMusic);
@@ -181,7 +188,6 @@ namespace Core.Managers
             var config = GameConfig.Default;
             PlayerPrefs.SetFloat(config.musicVolumeKey, musicVolume);
             PlayerPrefs.SetFloat(config.soundVolumeKey, soundVolume);
-            PlayerPrefs.Save();
         }
     }
 }

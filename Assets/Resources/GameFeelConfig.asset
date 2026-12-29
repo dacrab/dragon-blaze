@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c181f7a49f41094c3ac9be7936267a47, type: 3}
+  m_Name: GameFeelConfig
+  m_EditorClassIdentifier: DragonBlaze.Core::Core.GameFeel.GameFeelConfig
+  landDust: {fileID: 1844992012299995337, guid: 0846d6e5c6487c4629a0c7c58e7d12a2, type: 3}
+  runDust: {fileID: 590462083029783582, guid: c67842b704707eeafbdd28de4cace5af, type: 3}
+  hitSpark: {fileID: 594530037481840831, guid: 348c10b4a6088f1f4aef4ba617519ba8, type: 3}
+  deathBurst: {fileID: 4846889623953848694, guid: ce83372ab895f73288bd2554da0f1acd, type: 3}
+  coinSparkle: {fileID: 5375830304728676772, guid: 116dfe63cd118b382ade7603e2297b4e, type: 3}
+  checkpointPulse: {fileID: 4211265546602195126, guid: 63fda1250c48fca6ca780d44b7699ea6, type: 3}
+  enemyHitStop: 0.035
+  enemyDeathHitStop: 0.07
+  jumpStretch: 1.22
+  landSquash: 0.72
+  dashStretch: 1.3
+  squashDuration: 0.18
+  hardLandingSpeed: 9
+  hardLandingShake: 0.25
+  exitZoomStrength: 0.84
+  exitZoomDuration: 0.4

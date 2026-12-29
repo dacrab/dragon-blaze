@@ -108,7 +108,7 @@ namespace UI.Managers
             // Unscaled so indicators clear while paused/game over instead of lingering forever.
             if (duration > 0f)
             {
-                if (group != null) Tween.Alpha(group, 0f, duration, Ease.Linear, useUnscaledTime: true);
+                if (group != null) _ = Tween.Alpha(group, 0f, duration, Ease.Linear, useUnscaledTime: true);
                 await Tween.Delay(duration, useUnscaledTime: true);
             }
 

@@ -2,9 +2,11 @@ using System.Threading;
 using UnityEngine;
 using Core.Constants;
 using Core.Events;
+using Core.GameFeel;
 using Core.Input;
 using Core.Services;
 using Gameplay.Combat;
+using Unity.Cinemachine;
 
 namespace Gameplay.Characters.Player
 {
@@ -27,6 +29,11 @@ namespace Gameplay.Characters.Player
         Rigidbody2D rb;
         BoxCollider2D box;
         Animator anim;
+        SpriteRenderer spriteRenderer;
+        CinemachineImpulseSource? impulseSource;
+        SquashStretch? squash;
+        float fallSpeed, runDustTimer, dashGhostTimer;
+        bool wasGrounded;
 
         float horizontalInput, coyoteTimer, attackTimer, wallJumpTimer;
         int jumpCount, fireballIndex, groundedId, runId;
@@ -49,6 +56,10 @@ namespace Gameplay.Characters.Player
             rb = GetComponent<Rigidbody2D>();
             box = GetComponent<BoxCollider2D>();
             anim = GetComponent<Animator>();
+            spriteRenderer = GetComponent<SpriteRenderer>();
+            impulseSource = GetComponent<CinemachineImpulseSource>();
+            squash = GetComponent<SquashStretch>();
+            if (squash == null) squash = gameObject.AddComponent<SquashStretch>();
             groundedId = Animator.StringToHash(GameConstants.Anim.Grounded);
             runId = Animator.StringToHash(GameConstants.Anim.Run);
             // Remember where the level starts so a respawn without a checkpoint still has somewhere to go.

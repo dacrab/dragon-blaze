@@ -61,7 +61,9 @@ namespace UI.HUD
             for (int i = 0; i < action.bindings.Count; i++)
             {
                 var binding = action.bindings[i];
-                if (binding.isComposite) continue;
+                // Composite parts (one axis of WASD, etc.) are not standalone rebind targets:
+                // rebinding a single part would silently break the composite.
+                if (binding.isComposite || binding.isPartOfComposite) continue;
                 string path = binding.path;
                 if (path.StartsWith("<Keyboard>") || path.StartsWith("<Mouse>") || path.StartsWith("<Pointer>"))
                     return i;

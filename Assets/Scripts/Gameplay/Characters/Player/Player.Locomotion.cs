@@ -1,5 +1,7 @@
 using UnityEngine;
 using Core.Constants;
+using Core.GameFeel;
+using Gameplay.FX;
 
 namespace Gameplay.Characters.Player
 {
@@ -11,6 +13,11 @@ namespace Gameplay.Characters.Player
             if (wallJumpTimer > 0) wallJumpTimer -= Time.deltaTime;
             stats.Tick(Time.deltaTime);
             UpdateGroundCheck();
+            if (IsGrounded && !wasGrounded) OnLanded(fallSpeed);
+            if (IsGrounded) fallSpeed = 0f;
+            wasGrounded = IsGrounded;
+            UpdateRunDust();
+            if (dashing) SpawnDashAfterimages();
             UpdateWallSlide();
             SetAnimBool(groundedId, IsGrounded);
             SetAnimBool(runId, Mathf.Abs(rb.linearVelocity.x) > config.velocityThreshold);
@@ -20,6 +27,7 @@ namespace Gameplay.Characters.Player
 
         void FixedUpdate()
         {
+            if (!IsGrounded) fallSpeed = Mathf.Max(fallSpeed, -rb.linearVelocity.y);
             if (interacting || dashing || wallJumpTimer > 0) return;
             rb.linearVelocity = new(horizontalInput * Speed, rb.linearVelocity.y);
             if ((horizontalInput > config.movementThreshold && !facingRight) ||
@@ -64,6 +72,44 @@ namespace Gameplay.Characters.Player
         void SetAnimBool(int id, bool value)
         {
             if (anim.GetBool(id) != value) anim.SetBool(id, value);
+        }
+
+        void OnLanded(float impactSpeed)
+        {
+            runDustTimer = 0f;
+            if (impactSpeed < 2f) return;
+            var cfg = GameFeelConfig.Default;
+            float amount = Mathf.Clamp01(impactSpeed / 18f);
+            if (impactSpeed >= 5f) GameFeel.DustBurst(transform.position + Vector3.down * 0.45f);
+            float baseSquash = cfg != null ? cfg.landSquash : 0.72f;
+            squash?.Kick(Mathf.Lerp(0.92f, 1.28f, amount), Mathf.Lerp(0.92f, baseSquash, amount), cfg != null ? cfg.squashDuration : 0.18f);
+            if (impactSpeed >= (cfg != null ? cfg.hardLandingSpeed : 9f))
+            {
+                float shake = (cfg != null ? cfg.hardLandingShake : 0.25f) * Mathf.Clamp(impactSpeed / 18f, 0.6f, 1.5f);
+                impulseSource?.GenerateImpulseWithForce(shake);
+            }
+        }
+
+        void UpdateRunDust()
+        {
+            if (!IsGrounded || dashing || wallSliding || Mathf.Abs(rb.linearVelocity.x) < config.velocityThreshold)
+            {
+                runDustTimer = 0f;
+                return;
+            }
+            runDustTimer -= Time.deltaTime;
+            if (runDustTimer > 0f) return;
+            runDustTimer = 0.22f;
+            float dir = transform.localScale.x >= 0f ? 1f : -1f;
+            GameFeel.RunDust(transform.position + new Vector3(-dir * 0.25f, -0.45f, 0f));
+        }
+
+        void SpawnDashAfterimages()
+        {
+            dashGhostTimer -= Time.deltaTime;
+            if (dashGhostTimer > 0f) return;
+            dashGhostTimer = 0.035f;
+            if (spriteRenderer != null) Afterimage.Spawn(spriteRenderer, transform.position, transform.localScale, transform.localRotation);
         }
     }
 }

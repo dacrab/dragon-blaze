@@ -58,6 +58,15 @@ namespace UI.Managers
             if (gameObject.scene.isLoaded) OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
         }
 
+        // TMP restores its serialized text after OnEnable, which would wipe an early refresh until the next coin event.
+        // Also apply the scene setup here: the starting scene never raises sceneLoaded, so without this a level
+        // launched directly (Play Mode from that scene, editor restart) would never enable the gameplay input map.
+        void Start()
+        {
+            OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
+            RefreshCoinDisplay();
+        }
+
         void OnDisable()
         {
             if (inputReader != null) inputReader.PauseEvent -= TogglePause;

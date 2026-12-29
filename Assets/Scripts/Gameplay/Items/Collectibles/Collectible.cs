@@ -1,5 +1,6 @@
 using UnityEngine;
 using Core.Constants;
+using Core.GameFeel;
 using Core.Managers;
 using Core.Pooling;
 using Core.Services;
@@ -22,6 +23,7 @@ namespace Gameplay.Items.Collectibles
             effect.Apply(other.gameObject);
             ServiceLocator.Get<IAudioManager>()?.PlaySound(pickupSound);
             VfxPool.Spawn(pickupEffect?.gameObject, transform.position, Quaternion.identity);
+            GameFeel.CoinSparkle(transform.position);
             gameObject.SetActive(false);
         }
     }

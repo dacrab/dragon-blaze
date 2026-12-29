@@ -20,6 +20,13 @@ namespace Gameplay.Characters.Enemies
 
         void Awake()
         {
+            if (enemy == null) enemy = transform;
+            if (leftEdge == null || rightEdge == null)
+            {
+                Debug.LogError($"[{name}] PatrolMovement requires both patrol edges.", this);
+                enabled = false;
+                return;
+            }
             anim = enemy.GetComponent<Animator>();
             facing = new(enemy.localScale);
             enemyBody = KinematicBody.Prepare(enemy);
@@ -29,6 +36,7 @@ namespace Gameplay.Characters.Enemies
 
         void FixedUpdate()
         {
+            if (enemy == null || leftEdge == null || rightEdge == null) return;
             float dir = movingLeft ? -1f : 1f;
             Transform target = movingLeft ? leftEdge : rightEdge;
             float delta = target.position.x - enemy.position.x;
