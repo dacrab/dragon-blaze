@@ -19,7 +19,7 @@ You get a nimble hero, four levels, and plenty of ways to stay in the air — wa
 
 ## Playing it locally
 
-Install Unity 6 (6000.3.27f1) through Unity Hub, then grab the project:
+Install Unity 6 (6000.3.29f1) through Unity Hub, then grab the project:
 
 ```bash
 git clone https://github.com/dacrab/dragon-blaze.git

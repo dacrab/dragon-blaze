@@ -26,7 +26,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.27f1
+          unityVersion: 6000.3.29f1
           testMode: all
           artifactsPath: test-results
       - uses: actions/upload-artifact@v4
@@ -59,7 +59,7 @@ jobs:
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
-          unityVersion: 6000.3.27f1
+          unityVersion: 6000.3.29f1
           targetPlatform: ${{ matrix.target }}
           allowDirtyBuild: true
       - uses: actions/upload-artifact@v4

@@ -3,7 +3,7 @@
 Guidance for AI coding agents and contributors working in this Unity 6 project.
 
 ## Project facts
-- Engine: **Unity 6000.3.27f1** (Unity 6), C# with modern syntax (target-typed `new`, switch
+- Engine: **Unity 6000.3.29f1** (Unity 6), C# with modern syntax (target-typed `new`, switch
   expressions, `Awaitable`, `linearVelocity`, built-in `UnityEngine.Pool.ObjectPool`). The version
   pinned in `ProjectSettings/ProjectVersion.txt` is authoritative if this line disagrees.
 - Verify with the local **Unity CLI** (see Commands).
